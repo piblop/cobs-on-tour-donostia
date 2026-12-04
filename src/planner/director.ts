@@ -45,6 +45,11 @@ export class Director {
     this.state = toState(start);
   }
 
+  /** True while a flight is in progress. */
+  get flying(): boolean {
+    return this.flight?.isActive() ?? false;
+  }
+
   jump(v: View): void {
     this.flight?.kill();
     this.flight = null;

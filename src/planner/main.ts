@@ -711,7 +711,13 @@ async function boot(): Promise<void> {
 
   let last = performance.now();
   let time = 0;
+  let skipped = false;
   function tick(now: number): void {
+    requestAnimationFrame(tick);
+    // When nothing is flying the bay only drifts gently: half the frame rate is plenty, and kinder to batteries.
+    const busy = filmPlaying || director.flying || gsap.isTweening(clock);
+    skipped = !busy && !skipped;
+    if (skipped) return;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     time += dt;
@@ -724,7 +730,6 @@ async function boot(): Promise<void> {
       placeMarkers();
       stage.render();
     }
-    requestAnimationFrame(tick);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -744,6 +749,10 @@ async function boot(): Promise<void> {
   await stage.warmUp();
   beacons.group.visible = false;
   director.drift = 0;
+  // The pictures are tiny, so draw them on a tiny canvas instead of the full-size one.
+  const fullSize = stage.renderer.viewport;
+  stage.renderer.viewport = () => ({ w: 288, h: 180 });
+  stage.renderer.resize();
   for (const p of places) {
     director.jump(p.shot);
     director.update(0);
@@ -752,6 +761,8 @@ async function boot(): Promise<void> {
     const still = stage.still(288, 180);
     if (still) thumbs.set(p.id, still);
   }
+  stage.renderer.viewport = fullSize;
+  stage.renderer.resize();
   beacons.group.visible = true;
   director.drift = 1;
   director.jump(homeView());
