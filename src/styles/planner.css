@@ -493,40 +493,6 @@ body.is-film .pl-markers {
   color: #fff;
 }
 
-/* The tile that follows the pointer while dragging. */
-.pl-ghost {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 50;
-  display: none;
-  width: 132px;
-  margin: -34px 0 0 -66px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: #fff;
-  overflow: hidden;
-  pointer-events: none;
-  box-shadow: 6px 8px 0 rgba(30, 42, 40, 0.25);
-  rotate: -4deg;
-}
-
-.pl-ghost.is-on {
-  display: block;
-}
-
-.pl-ghost img {
-  display: block;
-  width: 100%;
-}
-
-.pl-ghost span {
-  display: block;
-  padding: 0.3rem 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
 /* --- The plan ----------------------------------------------------------------------------------- */
 .pl-plan {
   margin-top: 2.2rem;
@@ -1243,39 +1209,214 @@ body.is-film .pl-markers {
   display: none;
 }
 
-/* --- Narrow screens: the map sits on top and stays in view, the feed scrolls under it -------------------- */
+/* --- Simple navigation: a small header with tabs, one section at a time ------------------------------- */
+.hero {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0 -1.6rem;
+  padding: 0 1.6rem 0.7rem;
+  background: var(--sand);
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.8rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1;
+}
+
+.hero-game {
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.tab {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  font: 800 1.25rem/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tab[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 3px 3px 0 rgba(30, 42, 40, 0.3);
+}
+
+/* On a wide screen the map is always beside the page, so it needs no tab. */
+.tab-map {
+  display: none;
+}
+
+body[data-view='plan'] .view-places,
+body:not([data-view='plan']) .view-plan {
+  display: none;
+}
+
+.rack,
+.pl-plan {
+  margin-top: 1.2rem;
+}
+
+.rack-help {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+}
+
+.pl-daypick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.pl-daypick-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pl-filters {
+  padding-top: 0.7rem;
+  border-top: 1.5px dashed rgba(30, 42, 40, 0.3);
+}
+
+.rack-items {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.item-name {
+  font-size: 0.95rem;
+}
+
+.item-add {
+  min-height: 2.5rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.item-add:hover {
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+
+.pl-btns button,
+.pl-move {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1rem;
+}
+
+.pl-move {
+  width: auto;
+}
+
+.pl-tools {
+  margin-top: 1.4rem;
+}
+
+.pl-tools .hero-actions {
+  margin-top: 0;
+}
+
+/* --- Small screens: the map becomes the third tab ------------------------------------------------------- */
 @media (max-width: 860px) {
   .layout {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
   }
 
   .feed {
     width: 100%;
-    padding: 0 1rem 2rem;
+    padding: 0 0.8rem 2rem;
   }
 
-  .stripe {
-    margin: 0 -1rem;
+  .stripe,
+  .hero {
+    margin: 0 -0.8rem;
   }
 
+  .hero {
+    padding: 0 0.8rem 0.6rem;
+  }
+
+  .hero .stripe {
+    margin: 0 -0.8rem;
+  }
+
+  .tab-map {
+    display: block;
+  }
+
+  .tab {
+    font-size: 1.1rem;
+  }
+
+  body[data-view='map'] .view-places {
+    display: none;
+  }
+
+  body[data-view='map'] .layout {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  body[data-view='map'] .feed {
+    padding-bottom: 0;
+  }
+
+  /* Kept at full size while hidden, so the film and the place pictures still have a canvas. */
   .mapwrap {
-    flex: none;
-    height: 42vh;
-    height: 42dvh;
-    z-index: 5;
-    border-left: 0;
-    border-bottom: 2px solid var(--ink);
+    position: fixed;
+    inset: 0;
+    height: auto;
+    border: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body[data-view='map'] .mapwrap {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  body.is-film .mapwrap {
+    position: fixed;
+    inset: 0;
+    visibility: visible;
   }
 
   .ticker {
     left: 0.5rem;
     top: 0.5rem;
-    padding: 0.3rem 0.55rem;
-  }
-
-  .ticker-stop {
-    font-size: 1.05rem;
   }
 
   .pl-tod {
@@ -1284,8 +1425,8 @@ body.is-film .pl-markers {
   }
 
   .pl-tod .pl-chip {
-    padding: 0.2rem 0.5rem;
-    font-size: 0.72rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.74rem;
   }
 
   /* Names would pile up on a small map: stars only, plus the selected place. */
@@ -1299,36 +1440,21 @@ body.is-film .pl-markers {
     right: 0.5rem;
     bottom: 0.5rem;
     width: auto;
-    max-height: calc(100% - 3.2rem);
-    padding: 0.7rem 0.8rem 0.8rem;
+    max-height: 55%;
   }
 
-  .pl-spot h2 {
-    font-size: 1.5rem;
+  .rack-items {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .pl-spot-kicker,
-  .pl-spot-text,
-  .pl-spot-note,
-  .pl-spot-idea {
-    display: none;
+  /* Stop rows: the name gets the full width, the buttons sit underneath. */
+  .pl-item {
+    flex-wrap: wrap;
   }
 
-  .pl-spot h2 {
-    margin-top: 0;
-  }
-
-  .pl-spot-actions {
-    margin-top: 0.4rem;
-  }
-
-  .pl-spot .summary-open {
-    padding: 0.45rem 0.7rem 0.4rem;
-    font-size: 0.85rem;
-  }
-
-  .hero-eyebrow {
-    margin-top: 1.3rem;
+  .pl-btns {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .cobba-art {
@@ -1348,7 +1474,6 @@ body.is-film .pl-markers {
 @media print {
   .layout,
   .film,
-  .pl-ghost,
   .pl-loading {
     display: none !important;
   }

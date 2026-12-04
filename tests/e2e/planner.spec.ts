@@ -39,31 +39,22 @@ test('planner: opens with the film, then plans days that survive a reload and a 
   expect(csp).not.toContain('unsafe-eval');
   await skipFilm(page);
 
-  // A planning page: the rack of places, the days, and the map beside them.
-  await expect(page.getByRole('heading', { level: 1, name: /Donostia\s*Planner/ })).toBeVisible();
+  // A simple page: Places and My plan tabs, with the map beside them.
+  await expect(page.getByRole('heading', { level: 1, name: 'Donostia Planner' })).toBeVisible();
   await expect(page.locator('.item')).toHaveCount(15);
   await expect(page.locator('.item.is-major')).toHaveCount(6);
   await expect(page.locator('.pl-marker.is-major')).toHaveCount(6);
   await expect(page.locator('.item-photo[src^="data:image/jpeg"]')).toHaveCount(15);
-  await expect(page.locator('.day')).toHaveCount(3);
+  await expect(page.locator('.pl-plan')).toBeHidden();
 
-  // Drag a tile from the rack onto Day 2.
-  const tile = page.locator('.item[data-id="kursaal"] .item-main');
-  await tile.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-  const from = (await tile.boundingBox())!;
-  const to = (await page.locator('.day[data-day="1"]').boundingBox())!;
-  expect(to.y + 30).toBeLessThan(page.viewportSize()!.height);
-  await page.mouse.move(from.x + 30, from.y + 30);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 50, from.y + 60, { steps: 4 });
-  await page.mouse.move(to.x + 80, to.y + 30, { steps: 8 });
-  await expect(page.locator('.day[data-day="1"]')).toHaveClass(/drop-glow/);
-  await page.mouse.up();
-  await expect(page.locator('.day[data-day="1"] .pl-body b')).toHaveText(['Kursaal']);
+  // Choose Day 2, add a place to it, then go back to Day 1.
+  const picker = page.getByRole('group', { name: 'Day to add places to' });
+  await picker.getByRole('button', { name: 'Day 2' }).click();
+  await page.locator('.item[data-id="kursaal"] .item-add').click();
   await expect(page.locator('.cobba-says')).toHaveText('Kursaal, Day 2. Noted.');
+  await picker.getByRole('button', { name: 'Day 1' }).click();
 
   // Selecting a place opens its card on the map.
-  await page.getByRole('button', { name: /^Day 1,/ }).click();
   await page.locator('.item[data-id="peine-del-viento"] .item-main').click();
   await expect(page.locator('.pl-spot h2')).toHaveText('Peine del Viento');
   await expect(page.locator('.pl-spot')).toContainText('Eduardo Chillida');
@@ -71,11 +62,14 @@ test('planner: opens with the film, then plans days that survive a reload and a 
   // Add it from the card, and another with its plus button.
   await page.locator('.pl-spot').getByRole('button', { name: 'Add to Day 1' }).click();
   await page.locator('.item[data-id="la-concha-railing"] .item-add').click();
-  await expect(page.locator('.pl-count')).toHaveText('· 3 stops');
   await expect(page.locator('.ticker')).toHaveText(/Day 1\s*2 stops/);
   await expect(page.locator('.item.worn')).toHaveCount(3);
 
-  // Reorder Day 1, write a note, then move a stop to another day.
+  // The plan tab shows the days. Reorder Day 1, write a note, then move a stop to another day.
+  await page.getByRole('button', { name: 'My plan · 3' }).click();
+  await expect(page.locator('.rack')).toBeHidden();
+  await expect(page.locator('.day')).toHaveCount(3);
+  await expect(page.locator('.day[data-day="1"] .pl-body b')).toHaveText(['Kursaal']);
   await page.getByRole('button', { name: 'Move La Concha earlier' }).click();
   await expect(page.locator('.day[data-day="0"] .pl-body b')).toHaveText(['La Concha', 'Peine del Viento']);
   await page.getByLabel('Notes for Day 1').fill('Sunset at the combs');
@@ -83,9 +77,11 @@ test('planner: opens with the film, then plans days that survive a reload and a 
   await expect(page.locator('.day[data-day="2"] .pl-body b')).toHaveText(['Kursaal']);
 
   // Filters narrow the rack.
+  await page.getByRole('button', { name: 'Places', exact: true }).click();
   await page.getByRole('button', { name: 'Beaches' }).click();
   await expect(page.locator('.item')).toHaveCount(2);
   await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page.getByRole('button', { name: 'My plan · 3' }).click();
 
   // The share link carries the plan to someone with nothing saved.
   await page.getByRole('button', { name: 'Copy share link' }).click();
@@ -105,7 +101,7 @@ test('planner: opens with the film, then plans days that survive a reload and a 
   await page.reload();
   await expect.poll(() => page.evaluate(() => document.body.dataset.ready), { timeout: 90_000 }).toBe('true');
   await skipFilm(page);
-  await expect(page.locator('.pl-count')).toHaveText('· 3 stops');
+  await page.getByRole('button', { name: 'My plan · 3' }).click();
   await expect(page.locator('.day[data-day="0"] .pl-body b')).toHaveText(['La Concha', 'Peine del Viento']);
   await expect(page.getByLabel('Notes for Day 1')).toHaveValue('Sunset at the combs');
 
@@ -119,7 +115,7 @@ test('planner: the film plays through on its own and hands over', async ({ page 
   await expect(page.locator('.film')).toBeVisible();
   await expect(page.locator('.film')).toHaveCount(0, { timeout: 90_000 });
   await expect(page.locator('body')).not.toHaveClass(/is-film/);
-  await expect(page.getByRole('button', { name: 'Replay film' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Places', exact: true })).toBeVisible();
 });
 
 test('planner: reduced motion gets a still title card instead of the film', async ({ page }) => {
@@ -129,4 +125,26 @@ test('planner: reduced motion gets a still title card instead of the film', asyn
   await page.getByRole('button', { name: 'Start planning' }).click();
   await expect(page.locator('.film')).toHaveCount(0);
   await expect(page.locator('.item').first()).toBeVisible();
+});
+
+test.describe('planner on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('three tabs: places, plan and map, one at a time', async ({ page }) => {
+    await openPlanner(page);
+    await page.evaluate(() => localStorage.removeItem('cobs-planner-plan-v1'));
+    await skipFilm(page);
+    await expect(page.locator('.mapwrap')).toBeHidden();
+    await page.locator('.item[data-id="kursaal"] .item-add').tap();
+    await page.getByRole('button', { name: 'My plan · 1' }).tap();
+    await expect(page.locator('.rack')).toBeHidden();
+    // Choosing a stop opens the map tab on it.
+    await page.locator('.day[data-day="0"] .pl-body').tap();
+    await expect(page.locator('.mapwrap')).toBeVisible();
+    await expect(page.locator('.pl-spot h2')).toHaveText('Kursaal');
+    await expect(page.locator('.pl-plan')).toBeHidden();
+    await page.getByRole('button', { name: 'Places', exact: true }).tap();
+    await expect(page.locator('.rack')).toBeVisible();
+    await expect(page.locator('.mapwrap')).toBeHidden();
+  });
 });

@@ -127,7 +127,7 @@ describe('planner places', () => {
 
 describe('cobba', () => {
   it('greets an empty plan and a returning one differently', () => {
-    expect(cobbaSays({ kind: 'hello' }, emptyPlan(), ['a'])).toContain('Drag a place');
+    expect(cobbaSays({ kind: 'hello' }, emptyPlan(), ['a'])).toContain('Nothing planned yet');
     expect(cobbaSays({ kind: 'hello' }, addStop(emptyPlan(), 0, 'a'), ['b'])).toContain('1 stop planned');
   });
 

@@ -138,6 +138,9 @@ async function boot(): Promise<void> {
   let touring = 0;
   let filmPlaying = false;
   let confirmClear = false;
+  // Someone opening a share link came to see the plan.
+  let view: 'places' | 'plan' | 'map' = shared ? 'plan' : 'places';
+  const narrow = matchMedia('(max-width: 860px)');
   let shareLink: string | null = null;
   const thumbs = new Map<string, string>();
 
@@ -153,44 +156,48 @@ async function boot(): Promise<void> {
   const cobba = h('div', { class: 'cobba' }, cobbaBubble, drawCobba());
   const heroActions = h('div', { class: 'hero-actions' });
   const shareBox = h('div', { class: 'pl-share' });
+  const tabs = h('nav', { class: 'tabs', attrs: { 'aria-label': 'Planner sections' } });
   const hero = h(
     'header',
     { class: 'hero' },
     h('div', { class: 'stripe', attrs: { 'aria-hidden': 'true' } }),
-    h('nav', { class: 'site-nav', attrs: { 'aria-label': 'Site' } }, h('a', { text: 'Planner', attrs: { href: './', 'aria-current': 'page' } }), h('a', { text: 'The game', attrs: { href: import.meta.env.BASE_URL } })),
-    h('p', { class: 'hero-eyebrow', text: 'San Sebastián · your days, your pins' }),
-    h('h1', {}, 'Donostia', h('br'), 'Planner'),
-    h('p', {
-      class: 'hero-sub',
-      text: 'Pick places from the rack, drag them onto a day, and watch the route draw itself across the bay. Saved in this browser automatically; use the share link to send your version to the group.',
-    }),
-    heroActions,
-    shareBox,
-    h('div', { class: 'hero-beach' }, cobba),
+    h('div', { class: 'hero-row' }, h('h1', { text: 'Donostia Planner' }), h('a', { class: 'hero-game', text: 'The game', attrs: { href: import.meta.env.BASE_URL } })),
+    tabs,
   );
 
+  const dayPick = h('div', { class: 'pl-daypick', attrs: { role: 'group', 'aria-label': 'Day to add places to' } });
   const filterBar = h('div', { class: 'pl-filters', attrs: { role: 'group', 'aria-label': 'Filter places' } });
   const rackItems = h('ul', { class: 'rack-items' });
-  const rack = h('section', { class: 'rack', attrs: { 'aria-labelledby': 'rack-title' } }, h('h2', { id: 'rack-title', text: 'The rack · pick your places' }), filterBar, rackItems);
+  const rack = h(
+    'section',
+    { class: 'rack view-places', attrs: { 'aria-labelledby': 'rack-title' } },
+    h('h2', { id: 'rack-title', text: 'Places' }),
+    h('p', { class: 'rack-help', text: 'Press + to add a place to your plan. Press a picture to see it on the map.' }),
+    dayPick,
+    filterBar,
+    rackItems,
+  );
 
   const planHead = h('div', { class: 'pl-plan-head' });
   const dayList = h('ol', { class: 'days' });
-  const planSection = h('section', { class: 'pl-plan', attrs: { 'aria-labelledby': 'plan-title' } }, planHead, dayList);
+  const tools = h('div', { class: 'pl-tools' }, heroActions, shareBox);
   const fineprint = h('p', { class: 'outro-small' });
-  const feed = h(
-    'main',
-    { class: 'feed' },
-    hero,
-    rack,
-    planSection,
-    h('footer', { class: 'outro' }, h('div', { class: 'stripe', attrs: { 'aria-hidden': 'true' } }), h('p', { text: 'Plans are stored in your browser. Copy the share link before switching devices.' }), fineprint),
+  const planSection = h(
+    'section',
+    { class: 'pl-plan view-plan', attrs: { 'aria-labelledby': 'plan-title' } },
+    planHead,
+    dayList,
+    tools,
+    h('div', { class: 'hero-beach' }, cobba),
+    h('p', { class: 'outro-small', text: 'Your plan is saved in this browser. Copy the share link before switching devices.' }),
+    fineprint,
   );
+  const feed = h('main', { class: 'feed' }, hero, rack, planSection);
 
   const live = h('div', { class: 'pl-sr', attrs: { 'aria-live': 'polite' } });
-  const ghost = h('div', { class: 'pl-ghost', attrs: { 'aria-hidden': 'true' } });
   const printArea = h('section', { class: 'pl-print' });
   const layout = h('div', { class: 'layout' }, feed, mapwrap);
-  root.append(layout, printArea, ghost, live);
+  root.append(layout, printArea, live);
 
   const announce = (text: string) => {
     live.textContent = '';
@@ -247,6 +254,18 @@ async function boot(): Promise<void> {
   }
 
   // --- Actions ----------------------------------------------------------------------
+  /** One thing on screen at a time: places, the plan, or (on small screens) the map. */
+  function setView(next: 'places' | 'plan' | 'map'): void {
+    view = next;
+    document.body.dataset.view = next;
+    window.scrollTo(0, 0);
+    renderAll();
+    if (next === 'map') {
+      stage.renderer.resize();
+      if (!focusId) director.jump(homeView());
+    }
+  }
+
   function commit(next: Plan, event?: CobbaEvent): void {
     plan = next;
     viewingShared = false;
@@ -287,7 +306,8 @@ async function boot(): Promise<void> {
   function focusPlace(id: string | null, fromTour = false): Promise<void> {
     if (!fromTour) touring++;
     focusId = id;
-    renderAll();
+    if (id && narrow.matches && view !== 'map') setView('map');
+    else renderAll();
     const place = id ? byId.get(id) : undefined;
     return director.flyTo(place ? place.shot : homeView());
   }
@@ -324,7 +344,6 @@ async function boot(): Promise<void> {
     activeDay = day;
     revealRoute();
     const run = ++touring;
-    mapwrap.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
     for (const id of stops) {
       if (run !== touring) break;
       await focusPlace(id, true);
@@ -362,6 +381,7 @@ async function boot(): Promise<void> {
         todId = 'golden';
         for (const b of todBar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tod === todId));
         cobbaSay({ kind: 'hello' });
+        if (view === 'map') setView('places');
       },
     });
   }
@@ -380,56 +400,17 @@ async function boot(): Promise<void> {
     cobbaSay({ kind: 'shared', ok });
   }
 
-  // --- Dragging: rack tiles and planned stops can be dropped onto a day -------------------
-  let suppressClick = false;
-  function dragSource(el: HTMLElement, id: string): void {
-    el.addEventListener('pointerdown', (down: PointerEvent) => {
-      // Touch keeps its normal scroll; the plus buttons do the same job there.
-      if (down.pointerType === 'touch' || down.button !== 0) return;
-      let dragging = false;
-      let over: HTMLElement | null = null;
-      const move = (e: PointerEvent) => {
-        if (!dragging) {
-          if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 7) return;
-          dragging = true;
-          ghost.replaceChildren(...nodes(thumbs.has(id) ? h('img', { attrs: { src: thumbs.get(id)!, alt: '' } }) : null, h('span', { text: nameOf(id) })));
-          ghost.classList.add('is-on');
-          document.body.classList.add('is-dragging');
-        }
-        ghost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-        const target = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('.day') ?? null;
-        if (target !== over) {
-          over?.classList.remove('drop-glow');
-          target?.classList.add('drop-glow');
-          over = target;
-        }
-      };
-      const up = () => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-        window.removeEventListener('pointercancel', up);
-        if (!dragging) return;
-        ghost.classList.remove('is-on');
-        document.body.classList.remove('is-dragging');
-        suppressClick = true;
-        window.setTimeout(() => (suppressClick = false), 0);
-        const day = over ? Number(over.dataset.day) : NaN;
-        over?.classList.remove('drop-glow');
-        if (Number.isInteger(day)) planOn(id, day);
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', up);
-    });
-  }
-  const clickUnlessDragged = (fn: () => void) => () => {
-    if (!suppressClick) fn();
-  };
-
   // --- Rendering ------------------------------------------------------------------------
   function toggleLabel(id: string): string {
     const d = dayOf(plan, id);
     return d >= 0 ? `Remove from Day ${d + 1}` : `Add to Day ${activeDay + 1}`;
+  }
+
+  function renderTabs(): void {
+    const total = stopCount(plan);
+    const tab = (id: 'places' | 'plan' | 'map', label: string) =>
+      button(label, () => setView(id), `tab tab-${id}`, { 'data-fk': `tab:${id}`, 'aria-pressed': String(view === id) });
+    tabs.replaceChildren(tab('places', 'Places'), tab('plan', total ? `My plan · ${total}` : 'My plan'), tab('map', 'Map'));
   }
 
   function renderHero(): void {
@@ -495,6 +476,10 @@ async function boot(): Promise<void> {
         ),
       ),
     );
+    dayPick.replaceChildren(
+      h('span', { class: 'pl-daypick-label', text: 'Adding to' }),
+      ...plan.days.map((_, i) => button(`Day ${i + 1}`, () => setActiveDay(i), 'pl-chip', { 'aria-pressed': String(i === activeDay), 'data-fk': `pick:${i}` })),
+    );
     const shown = places.filter((p) => filter === 'all' || p.kinds.includes(filter));
     rackItems.replaceChildren(
       ...shown.map((p) => {
@@ -506,18 +491,17 @@ async function boot(): Promise<void> {
           {
             class: 'item-main',
             attrs: { type: 'button', 'data-fk': `card:${p.id}`, 'aria-pressed': String(focusId === p.id), 'aria-label': `Show ${p.name} on the map` },
-            on: { click: clickUnlessDragged(() => void focusPlace(focusId === p.id ? null : p.id)) },
+            on: { click: () => void focusPlace(focusId === p.id ? null : p.id) },
           },
           thumb ? h('img', { class: 'item-photo', attrs: { src: thumb, alt: '', draggable: 'false' } }) : h('span', { class: 'item-photo' }),
           p.major ? h('span', { class: 'item-star', text: '★ Must-see' }) : null,
           h('span', { class: 'item-name', text: p.name }),
         );
-        dragSource(main, p.id);
         return h(
           'li',
           { class: cls, attrs: { 'data-id': p.id } },
           main,
-          button(d >= 0 ? `Day ${d + 1} ✓` : `+ Day ${activeDay + 1}`, () => toggleStop(p.id), 'item-add', {
+          button(d >= 0 ? `Day ${d + 1} ✓` : '+ Add', () => toggleStop(p.id), 'item-add', {
             'data-fk': `add:${p.id}`,
             'aria-label': `${toggleLabel(p.id)}: ${p.name}`,
             'aria-pressed': String(d >= 0),
@@ -545,7 +529,7 @@ async function boot(): Promise<void> {
       ...plan.days.map((day, di) => {
         const stops =
           day.stops.length === 0
-            ? h('p', { class: 'pl-empty', text: 'Nothing yet. Drag a place here, or use its plus button.' })
+            ? h('p', { class: 'pl-empty', text: 'Nothing yet. Add places from the Places tab.' })
             : h(
                 'ol',
                 { class: 'pl-list' },
@@ -553,11 +537,10 @@ async function boot(): Promise<void> {
                   const place = byId.get(id);
                   const body = h(
                     'button',
-                    { class: 'pl-body', attrs: { type: 'button', 'data-fk': `stop:${id}`, 'aria-label': `Show ${nameOf(id)} on the map` }, on: { click: clickUnlessDragged(() => void focusPlace(id)) } },
+                    { class: 'pl-body', attrs: { type: 'button', 'data-fk': `stop:${id}`, 'aria-label': `Show ${nameOf(id)} on the map` }, on: { click: () => void focusPlace(id) } },
                     h('b', { text: nameOf(id) }),
                     h('small', { text: place?.areaName ?? '' }),
                   );
-                  dragSource(body, id);
                   const move =
                     n > 1
                       ? h(
@@ -702,7 +685,8 @@ async function boot(): Promise<void> {
   }
 
   function renderAll(): void {
-    keepFocus(hero, renderHero);
+    keepFocus(hero, renderTabs);
+    keepFocus(tools, renderHero);
     keepFocus(rack, renderRack);
     keepFocus(planSection, renderPlan);
     keepFocus(spot, renderSpot);
@@ -735,8 +719,11 @@ async function boot(): Promise<void> {
     stage.lightFocus.copy(director.target);
     stage.update(dt, reducedMotion);
     beacons.update(dt, time, stage.camera.position);
-    placeMarkers();
-    stage.render();
+    // On a small screen the map is its own tab: nothing to draw while it is hidden.
+    if (!narrow.matches || view === 'map' || filmPlaying) {
+      placeMarkers();
+      stage.render();
+    }
     requestAnimationFrame(tick);
   }
 
@@ -752,6 +739,7 @@ async function boot(): Promise<void> {
   }).observe(stageEl);
 
   // --- Start: photograph every place for the rack, then roll the film ------------------------------
+  document.body.dataset.view = view;
   renderAll();
   await stage.warmUp();
   beacons.group.visible = false;

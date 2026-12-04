@@ -18,7 +18,7 @@ export function cobbaSays(event: CobbaEvent, plan: Plan, majorIds: readonly stri
   const total = stopCount(plan);
   switch (event.kind) {
     case 'hello':
-      return total === 0 ? 'Drag a place onto a day. Or press the plus. I am a clam, I will not judge.' : `Welcome back. ${total} ${total === 1 ? 'stop' : 'stops'} planned so far.`;
+      return total === 0 ? 'Nothing planned yet. Press + on a place. I am a clam, I will not judge.' : `Welcome back. ${total} ${total === 1 ? 'stop' : 'stops'} planned so far.`;
     case 'added': {
       const stops = plan.days[event.day]?.stops.length ?? 0;
       if (majorIds.length > 0 && majorIds.every((id) => planned.has(id))) return 'Every headline sight is in. Proper Donostia.';
