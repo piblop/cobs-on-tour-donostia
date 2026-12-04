@@ -847,7 +847,7 @@ Requirements:
 - Keep asset URLs base-path aware.
 - Use imported assets or `import.meta.env.BASE_URL` where appropriate.
 - No hard-coded root-relative paths.
-- Single application entry point with no server-dependent routes.
+- The game has a single entry point with no server-dependent routes. The trip planner (section 29) is a second static page at `planner/`, built by the same Vite build.
 - If URL navigation is needed, use hash-based routing.
 - Reloading the deployed game must not produce a 404.
 - All required runtime files are included in `dist/`.
@@ -1025,3 +1025,17 @@ If an existing project is present, inspect it first, preserve working functional
 Do not attempt to implement the entire scope in one unverified pass.
 
 Above all: **make walking along La Concha with these four friends feel delightful before adding more systems.**
+
+---
+
+## 29. Trip planner (companion page)
+
+A second page of the same site, at `planner/`, for planning a real visit. It is not part of the game loop and shares no save data with it.
+
+- **Reuses, never duplicates.** Places come from `src/data/locations.ts` and `src/data/restaurants.ts` through the small table in `src/data/planner.ts` (which places are plannable, their filter groups, the headline places, and camera shots where the game has none). The 3D world is the game's own diorama, built by the same `src/world` modules, without the crew or gameplay.
+- **Opening film.** About 26 seconds: a five-shot flyover while the light runs from dawn to golden hour, ending with a beacon igniting over every place. It can always be skipped (button or Escape) and replayed. With reduced motion it is replaced by a still title card.
+- **Selecting places.** Every place has a marker on the 3D bay and a card in the strip. Choosing one flies the camera to it and shows its note. Headline places (`major: true`) are starred, always labelled on wide screens, and have taller gold beacons.
+- **Planning.** One to seven days. A place is planned on one day at a time; stops can be reordered, moved between days and removed, and each day has a note. The day being viewed draws a route line through its stops, and "Play this day" flies the stops in order. Shortening the trip never deletes stops.
+- **Saving.** The plan lives in `localStorage` under its own key and is parsed as untrusted data. It can be copied as plain text or printed.
+- **Honesty.** Bars keep their made-up names and say which real places inspired them. Place notes stay `needsReview: true` until a human checks them, and the planner says so.
+- **Same rules as the game.** No network requests, no inline styles or HTML insertion (the production CSP applies to this page too), keyboard access to every control, and the same Pages base-path handling.

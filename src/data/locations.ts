@@ -57,7 +57,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: -76.5, y: 7.6, z: -26.4 }, target: { x: -87.5, y: 1.4, z: -35.4 } },
     fact: {
       text: 'The Peine del Viento ("Comb of the Wind") is a set of three steel sculptures by Eduardo Chillida, fixed into the rocks at the western end of the bay.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/to-do/open-air-sculptures/the-wind-comb/',
       needsReview: true,
     },
   },
@@ -72,7 +72,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: -117, y: 32, z: -27 }, target: { x: -30, y: 2, z: -20 } },
     fact: {
       text: 'Monte Igueldo is reached by an old funicular railway and has a small, old-fashioned amusement park at the top.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/to-do/beach-parks-hills/mount-igeldo/',
       needsReview: true,
     },
   },
@@ -87,7 +87,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: 71.5, y: 19.5, z: -25.5 }, target: { x: 81, y: 25, z: -35 } },
     fact: {
       text: 'Monte Urgull is crowned by the old Castillo de la Mota and a large statue of the Sacred Heart (Sagrado Corazón).',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/to-do/beach-parks-hills/mount-urgull/',
       needsReview: true,
     },
   },
@@ -101,8 +101,8 @@ export const locations: LocationDef[] = [
     polaroidCaption: 'The whole city waving at us from across the water.',
     shot: { position: { x: -19, y: 9.5, z: -57 }, target: { x: 0, y: 3, z: 8 } },
     fact: {
-      text: 'Isla de Santa Clara sits in the middle of the bay; small boats cross to it in the warmer months, and it has a little lighthouse.',
-      source: 'unsourced',
+      text: 'Isla de Santa Clara sits in the middle of the bay; small boats cross to it in summer, and it has a little lighthouse.',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/santa-clara-island/',
       needsReview: true,
     },
   },
@@ -116,8 +116,8 @@ export const locations: LocationDef[] = [
     polaroidCaption: 'A palace, a lawn and a view. Paulo pretended to own the place.',
     shot: { position: { x: -43, y: 11, z: -8 }, target: { x: -51.9, y: 7.8, z: 9.5 } },
     fact: {
-      text: 'Miramar Palace was built in the late 19th century as a royal summer residence, in an English cottage style.',
-      source: 'unsourced',
+      text: 'Miramar Palace was built in the late 19th century as a royal summer residence, in an English country-house style.',
+      source: 'Search extract only, page not opened: https://turismo.euskadi.eus/en/cultural-heritage/miramar-palace/webtur00-content/en/',
       needsReview: true,
     },
   },
@@ -132,7 +132,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: 78.5, y: 16.5, z: 3.2 }, target: { x: 78.5, y: 10.5, z: 15 } },
     fact: {
       text: 'The balconies around the Plaza de la Constitución are numbered, a reminder of the days when the square was used for bullfights.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://aunamendi.eusko-ikaskuntza.eus/en/artikulua/ar-32190/',
       needsReview: true,
     },
   },
@@ -147,7 +147,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: 68.5, y: 19.5, z: 22 }, target: { x: 68.5, y: 10, z: -2 } },
     fact: {
       text: 'The Basílica de Santa María del Coro is a baroque church at the foot of Monte Urgull, at the end of Calle Mayor.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://tourism.euskadi.eus/en/cultural-heritage/the-basilica-of-santa-maria-del-coro/webtur00-content/en',
       needsReview: true,
     },
   },
@@ -161,8 +161,8 @@ export const locations: LocationDef[] = [
     polaroidCaption: 'Fish on ice, piles of peppers, and Annette in her element.',
     shot: { position: { x: 83.5, y: 3.2, z: 12.6 }, target: { x: 89, y: 3, z: 16 } },
     fact: {
-      text: 'La Bretxa market takes its name from the breach made in the old city walls during a 19th-century siege.',
-      source: 'unsourced',
+      text: 'La Bretxa market takes its name from the breach made in the old city walls when the city was besieged.',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/blog/donosti-feeling/3477-shopping-areas',
       needsReview: true,
     },
   },
@@ -177,7 +177,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: 129, y: 5.4, z: -7.2 }, target: { x: 128, y: 0.4, z: -42 } },
     fact: {
       text: 'Zurriola beach, in the Gros neighbourhood, faces the open sea and is the city’s favourite surfing beach.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/to-do/what-not-to-miss/zurriola-beach',
       needsReview: true,
     },
   },
@@ -192,7 +192,7 @@ export const locations: LocationDef[] = [
     shot: { position: { x: 124.5, y: 4.8, z: 5 }, target: { x: 114, y: 5, z: -6 } },
     fact: {
       text: 'The Kursaal congress centre, a pair of glassy cubes designed by Rafael Moneo, stands where the Urumea river meets the sea.',
-      source: 'unsourced',
+      source: 'Search extract only, page not opened: https://spain.info/en/places-of-interest/kursaal',
       needsReview: true,
     },
   },
@@ -209,8 +209,8 @@ export const locations: LocationDef[] = [
       target: { x: -16.5, y: 1.2, z: -44 },
     },
     fact: {
-      text: "La Concha's white promenade railing is one of the city's best-known symbols, and its curling pattern turns up on souvenirs all over town.",
-      source: 'unsourced',
+      text: "La Concha's white promenade railing is one of the city's best-known symbols, and its design turns up on souvenirs.",
+      source: 'Search extract only, page not opened: https://www.sansebastianturismoa.eus/en/blog/donosti-feeling/978-barandilla-de-la-concha-en',
       needsReview: true,
     },
   },
@@ -227,8 +227,8 @@ export const locations: LocationDef[] = [
       target: { x: 92, y: 4.2, z: 3.5 },
     },
     fact: {
-      text: 'The Parte Vieja is the oldest part of Donostia, tucked between the bay and Monte Urgull, and is famous for its pintxos bars.',
-      source: 'unsourced',
+      text: 'The Parte Vieja is the oldest part of Donostia, tucked at the foot of Monte Urgull between the port and the Urumea river, and is famous for its pintxos bars.',
+      source: 'Search extract only, page not opened: https://sansebastianturismoa.eus/en/to-do/district-by-district/centre-old-town/',
       needsReview: true,
     },
   },

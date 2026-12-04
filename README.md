@@ -6,6 +6,18 @@ Built with Vite, TypeScript, three.js and GSAP. All art and audio are procedural
 
 > **Status:** Milestones 1–4 (foundation; friends and atmosphere; one complete holiday day; city discoveries and food). See `docs/GAME_SPEC.md` for the full plan.
 
+## Trip planner
+
+The site also has a companion page at `planner/` (for example `https://<username>.github.io/<repository>/planner/`): a San Sebastián trip planner that uses the game's 3D bay as its map.
+
+- An opening film flies over the bay from dawn to golden hour. Skip it with the button or Escape; replay it from the top bar.
+- Pick places from the markers or the strip along the bottom. Starred places are the headline sights.
+- Add places to days, reorder them, write notes, watch the route, or press **Play this day** to fly the stops in order.
+- Switch between dawn, day, golden hour and night.
+- The plan saves in the browser, and can be copied as text or printed.
+
+The planner reads the same content tables as the game, so place notes are still flagged for human review (see `docs/FACT_CHECK.md`). Bars use made-up names and say which real places inspired them.
+
 ## Controls
 
 | Action | Keyboard / mouse | Controller |
@@ -72,7 +84,7 @@ The workflow sets `BASE_PATH` from the Pages configuration automatically:
 - A project site (`https://<username>.github.io/<repository>/`) builds with `/<repository>/`.
 - A root site (`<username>.github.io`) or a custom domain builds with `/`.
 
-Asset URLs are relative to the base, so the same code works for both. The game is a single page with no client-side routes, so reloading never 404s.
+Asset URLs are relative to the base, so the same code works for both. The game and the planner are two static pages with no client-side routes, so reloading never 404s.
 
 ### Recommended repository settings
 
@@ -94,6 +106,7 @@ src/engine   loop, input, camera, renderer, state, events
 src/world    map layout, collisions, buildings, scenery, locations
 src/crew     characters and movement
 src/ui       title, HUD, polaroid card, pause menu (scrapbook style)
+src/planner  trip planner page (film, camera, markers, plan logic)
 src/data     editable content tables + validation
 tests/unit   Vitest logic tests
 tests/e2e    Playwright smoke tests

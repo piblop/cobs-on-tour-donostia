@@ -43,6 +43,9 @@ export function showTitle(root: HTMLElement, o: TitleOptions): TitleScreen {
     (panel.querySelector('button') as HTMLElement | null)?.focus();
   });
 
+  // The trip planner is a separate page of the same site.
+  const plannerBtn = button('Trip planner', () => window.location.assign(`${import.meta.env.BASE_URL}planner/`), 'btn quiet');
+
   const card = h(
     'div',
     { class: 'title-card paper', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'title-name' } },
@@ -53,7 +56,7 @@ export function showTitle(root: HTMLElement, o: TitleOptions): TitleScreen {
       class: 'title-blurb',
       text: 'Four friends, one shell-shaped bay, and far too many pintxos. Wander, discover, and collect the moments.',
     }),
-    h('div', { class: 'title-actions' }, primary, fresh, controlsBtn, settingsBtn),
+    h('div', { class: 'title-actions' }, primary, fresh, controlsBtn, settingsBtn, plannerBtn),
     controls,
     h('p', {
       class: 'title-foot',

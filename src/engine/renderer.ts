@@ -102,6 +102,7 @@ export class Renderer {
   private postcard: ShaderPass | null = null;
   private settings: RenderSettings = { quality: 'medium', resolutionScale: 1 };
   private frame = 0;
+  private grade: { vignette: number; warmth: number } | null = null;
   contextLost = false;
 
   constructor(
@@ -214,8 +215,17 @@ export class Renderer {
     if (this.postcard) this.postcard.uniforms.blur.value = 2.0 * this.pixelRatio * amount;
   }
 
+  /** Override the postcard grade (the trip planner uses a moodier, more cinematic look). */
+  setGrade(vignette: number, warmth: number): void {
+    this.grade = { vignette, warmth };
+  }
+
   render(): void {
     if (this.contextLost) return;
+    if (this.postcard && this.grade) {
+      this.postcard.uniforms.vignette.value = this.grade.vignette;
+      this.postcard.uniforms.warmth.value = this.grade.warmth;
+    }
     if (this.postcard) this.postcard.uniforms.night.value = Number(this.scene.userData.night) || 0;
     // Phones (low preset): redraw the sun's shadow map every other frame. The shadow
     // pass re-renders every caster, so this nearly halves its cost; at 60 fps the

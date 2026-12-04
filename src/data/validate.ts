@@ -8,6 +8,7 @@ import { foods } from './foods.ts';
 import { bars } from './restaurants.ts';
 import { wishes } from './wishes.ts';
 import { banter } from './banter.ts';
+import { placeKinds, plannerPlaces } from './planner.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -132,6 +133,26 @@ export function validateContent(): ContentIssue[] {
     for (const b of line.beats) if (!b.text.trim()) issues.push({ table: 'banter', id: line.id, message: 'empty beat' });
     if (line.context === 'callback' && !line.requiresMemory) issues.push({ table: 'banter', id: line.id, message: 'callbacks need requiresMemory' });
   }
+
+  // Trip planner: every entry points at real content, and food stops bring their own camera shot.
+  checkUnique('planner', plannerPlaces.map((p) => p.id), issues);
+  const kindIds = new Set<string>(placeKinds.map((k) => k.id));
+  const locationIds = new Set(locations.map((l) => l.id));
+  for (const p of plannerPlaces) {
+    const t = 'planner';
+    if (p.from === 'locations' && !locationIds.has(p.ref)) issues.push({ table: t, id: p.id, message: `unknown location "${p.ref}"` });
+    if (p.from === 'bars' && !barIds.has(p.ref)) issues.push({ table: t, id: p.id, message: `unknown bar "${p.ref}"` });
+    if (p.from === 'bars' && !p.shot) issues.push({ table: t, id: p.id, message: 'food stops need a camera shot' });
+    if (p.kinds.length === 0) issues.push({ table: t, id: p.id, message: 'needs at least one kind' });
+    for (const k of p.kinds) if (!kindIds.has(k)) issues.push({ table: t, id: p.id, message: `unknown kind "${k}"` });
+    if (p.shot && (!inWorld(p.shot.position.x, p.shot.position.z) || !inWorld(p.shot.target.x, p.shot.target.z)))
+      issues.push({ table: t, id: p.id, message: 'camera shot outside the world' });
+  }
+  for (const l of locations) {
+    if (!plannerPlaces.some((p) => p.from === 'locations' && p.ref === l.id))
+      issues.push({ table: 'planner', id: l.id, message: 'every discoverable location should be plannable' });
+  }
+  if (!plannerPlaces.some((p) => p.major)) issues.push({ table: 'planner', id: '*', message: 'mark at least one headline place' });
 
   return issues;
 }
