@@ -10,7 +10,7 @@ Built with Vite, TypeScript, three.js and GSAP. All art and audio are procedural
 
 The site also has a companion page at `planner/` (for example `https://<username>.github.io/<repository>/planner/`): a San Sebastián trip planner that uses the game's 3D bay as its map.
 
-- An opening film flies over the bay from dawn to golden hour. Skip it with the button or Escape; replay it from the top of the page.
+- An opening film (about half a minute) races over the bay from before dawn, through the day and into night, and lands at golden hour. Skip it with the button or Escape; replay it from the top of the page.
 - The page is deliberately simple: two big tabs, **Places** and **My plan**, with the 3D bay as the map beside them. On a phone the **Map** is a third tab, so there is one thing on screen at a time.
 - In Places, choose the day you are adding to and press **+ Add** on a tile. Starred tiles are the headline sights. Press a picture to see the place on the map.
 - In My plan, reorder stops, move them between days, write notes, or press **Play** to fly a day's stops in order.
