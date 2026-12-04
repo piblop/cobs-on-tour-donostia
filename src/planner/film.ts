@@ -5,6 +5,7 @@
  * ignite over every place. Cuts are flashes, dips and striped wipes.
  */
 import gsap from 'gsap';
+import { crew } from '../data/crew.ts';
 import { areas } from '../data/locations.ts';
 import type { Beacons } from './beacons.ts';
 import { toState, type Director, type View } from './director.ts';
@@ -89,6 +90,15 @@ export function playFilm(o: FilmOptions): { finish(): void } {
   const titleB = h('span', { class: 'film-title-alt', text: 'San Sebastián' });
   const title = h('h2', { class: 'film-title', id: 'film-title' }, titleA, titleRule, titleB);
   const titles = h('div', { class: 'film-titles' }, kicker, title);
+  // The four friends the trip is for, credited like a film's cast.
+  const cast = ['huw', 'romy', 'annette', 'paulo'].flatMap((id) => crew.filter((c) => c.id === id));
+  const castCards = cast.map((c) => {
+    const chip = h('span', { class: 'film-cast-chip', text: c.name.charAt(0), attrs: { 'aria-hidden': 'true' } });
+    chip.style.backgroundColor = c.colors.top;
+    return h('li', { class: 'film-cast-card' }, chip, h('span', { class: 'film-cast-name', text: c.name }));
+  });
+  const castKicker = h('p', { class: 'film-cast-kicker', text: 'Featuring' });
+  const castEl = h('div', { class: 'film-cast' }, castKicker, h('ul', {}, ...castCards));
   const lowerNo = h('span', { class: 'film-lower-no', attrs: { 'aria-hidden': 'true' } });
   const lowerName = h('p', { class: 'film-lower-name' });
   const lowerSub = h('p', { class: 'film-lower-sub' });
@@ -149,6 +159,7 @@ export function playFilm(o: FilmOptions): { finish(): void } {
     barTop,
     barBottom,
     titles,
+    castEl,
     lower,
     clockEl,
     finale,
@@ -173,6 +184,7 @@ export function playFilm(o: FilmOptions): { finish(): void } {
   beacons.setAllLit(0);
   gsap.set([kicker, titleB, lower, finale, flash, leak, clockEl], { opacity: 0 });
   gsap.set(letters, { opacity: 0 });
+  gsap.set([castKicker, ...castCards], { opacity: 0 });
   gsap.set(titleRule, { scaleX: 0 });
   gsap.set(bands, { scaleX: 0 });
   gsap.set(fade, { opacity: 1 });
@@ -234,6 +246,15 @@ export function playFilm(o: FilmOptions): { finish(): void } {
   pop(2.1, 0.5);
   shake(2.1, 7);
 
+  // The cast: each friend's name slams in over the run across the water.
+  t.fromTo(castKicker, { letterSpacing: '1.2em' }, { opacity: 1, letterSpacing: '0.42em', duration: 0.5, ease: 'power3.out', immediateRender: false }, 5.2);
+  castCards.forEach((card, i) => {
+    const at = 5.45 + i * 0.5;
+    t.fromTo(card, { scale: 2.4, y: 30, rotation: i % 2 ? 5 : -5 }, { opacity: 1, scale: 1, y: 0, rotation: 0, duration: 0.32, ease: 'power4.out', immediateRender: false }, at);
+    shake(at + 0.1, 4);
+  });
+  t.to(castEl, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in' }, 7.5);
+
   // The clock in the corner races with the light.
   t.to(clockEl, { opacity: 1, duration: 0.5 }, 5.2).to(clockEl, { opacity: 0, duration: 0.4 }, total - 4.4);
 
@@ -284,6 +305,12 @@ export function playFilm(o: FilmOptions): { finish(): void } {
   t.fromTo(finale, { scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power4.out', immediateRender: false }, 28.1)
     .to(count, { n: o.places.length, duration: 1.9, ease: 'power1.out', onUpdate: () => void (finaleCount.textContent = String(Math.round(count.n))) }, 28.1)
     .to({}, { duration: 0.01 }, total);
+
+  // Dev only: ?filmAt=6.9 freezes the film at that second, for checking a single frame.
+  if (import.meta.env.DEV) {
+    const at = Number(new URLSearchParams(location.search).get('filmAt'));
+    if (at > 0) t.pause(at);
+  }
 
   return { finish };
 }
