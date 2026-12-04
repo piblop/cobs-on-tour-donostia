@@ -103,6 +103,8 @@ export class Renderer {
   private settings: RenderSettings = { quality: 'medium', resolutionScale: 1 };
   private frame = 0;
   private grade: { vignette: number; warmth: number } | null = null;
+  /** Size to draw at. Null fills the window (the game); the trip planner draws into a pane. */
+  viewport: (() => { w: number; h: number }) | null = null;
   contextLost = false;
 
   constructor(
@@ -191,8 +193,9 @@ export class Renderer {
   }
 
   resize = (): void => {
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
+    const size = this.viewport?.();
+    const w = Math.max(1, Math.round(size?.w ?? window.innerWidth));
+    const h = Math.max(1, Math.round(size?.h ?? window.innerHeight));
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(w, h, false);
     this.canvas.style.width = `${w}px`;

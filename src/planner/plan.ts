@@ -131,15 +131,27 @@ export function parseStoredPlan(text: string | null, validIds: ReadonlySet<strin
   }
 }
 
-/** Plain-text version of the plan for copying into a message or notes app. */
-export function planToText(plan: Plan, nameOf: (id: string) => string): string {
-  const lines: string[] = ['Donostia / San Sebastián trip plan', ''];
-  plan.days.forEach((d, i) => {
-    lines.push(`Day ${i + 1}`);
-    if (d.stops.length === 0) lines.push('  (nothing planned yet)');
-    d.stops.forEach((id, n) => lines.push(`  ${n + 1}. ${nameOf(id)}`));
-    if (d.note.trim()) lines.push(`  Notes: ${d.note.trim()}`);
-    lines.push('');
+/** Pack a plan into a URL-safe string for a share link. */
+export function encodePlan(plan: Plan): string {
+  const bytes = new TextEncoder().encode(JSON.stringify({ days: plan.days.map((d) => ({ stops: d.stops, note: d.note })) }));
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
   });
-  return lines.join('\n').trimEnd() + '\n';
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Read a plan back out of a location hash such as "#plan=abc". Share links are untrusted, so the result is sanitised. */
+export function decodePlan(hash: string, validIds: ReadonlySet<string>): Plan | null {
+  const m = /plan=([A-Za-z0-9_-]{1,6000})/.exec(hash);
+  if (!m) return null;
+  try {
+    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const raw: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { days?: unknown }).days)) return null;
+    return parsePlan(raw, validIds);
+  } catch {
+    return null;
+  }
 }

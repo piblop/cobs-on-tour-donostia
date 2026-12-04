@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { plannerPlaces } from '../../src/data/planner.ts';
 import { resolvePlaces } from '../../src/planner/places.ts';
+import { cobbaSays } from '../../src/planner/cobba.ts';
 import {
   MAX_DAYS,
   NOTE_MAX,
   addStop,
   dayOf,
+  decodePlan,
   emptyPlan,
+  encodePlan,
   moveStop,
   parsePlan,
   parseStoredPlan,
-  planToText,
   removeStop,
   setDayCount,
   setNote,
@@ -91,11 +93,16 @@ describe('trip plan', () => {
     expect(parseStoredPlan(JSON.stringify(p), ids)).toEqual(p);
   });
 
-  it('writes a readable text version', () => {
-    const p = setNote(addStop(addStop(emptyPlan(2), 0, 'a'), 0, 'b'), 0, 'early start');
-    const text = planToText(p, (id) => id.toUpperCase());
-    expect(text).toContain('Day 1\n  1. A\n  2. B\n  Notes: early start');
-    expect(text).toContain('Day 2\n  (nothing planned yet)');
+  it('round-trips through a share link and distrusts what comes back', () => {
+    const p = setNote(addStop(addStop(emptyPlan(2), 0, 'a'), 1, 'b'), 1, 'Tolosa beans · 2pm');
+    const code = encodePlan(p);
+    expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(decodePlan(`#plan=${code}`, ids)).toEqual(p);
+    // Unknown places are dropped, and junk is not a plan.
+    expect(decodePlan(`#plan=${code}`, new Set(['a']))?.days.map((d) => d.stops)).toEqual([['a'], []]);
+    expect(decodePlan('#plan=!!!', ids)).toBeNull();
+    expect(decodePlan('#plan=bm90IGpzb24', ids)).toBeNull();
+    expect(decodePlan('', ids)).toBeNull();
   });
 });
 
@@ -115,5 +122,20 @@ describe('planner places', () => {
     expect(places.filter((p) => p.major).length).toBeGreaterThanOrEqual(4);
     // Made-up bars always say what inspired them.
     for (const p of places.filter((x) => x.id.startsWith('bar-'))) expect(p.inspiredBy, p.id).toBeTruthy();
+  });
+});
+
+describe('cobba', () => {
+  it('greets an empty plan and a returning one differently', () => {
+    expect(cobbaSays({ kind: 'hello' }, emptyPlan(), ['a'])).toContain('Drag a place');
+    expect(cobbaSays({ kind: 'hello' }, addStop(emptyPlan(), 0, 'a'), ['b'])).toContain('1 stop planned');
+  });
+
+  it('notices when every headline sight is planned, and when a day is packed', () => {
+    const p = addStop(addStop(emptyPlan(), 0, 'a'), 0, 'b');
+    expect(cobbaSays({ kind: 'added', name: 'B', day: 0 }, p, ['a', 'b'])).toContain('Every headline sight');
+    expect(cobbaSays({ kind: 'added', name: 'B', day: 0 }, p, ['a', 'c'])).toBe('B, Day 1. Noted.');
+    const full = ['a', 'b', 'c', 'd', 'e'].reduce((plan, id) => addStop(plan, 0, id), emptyPlan());
+    expect(cobbaSays({ kind: 'added', name: 'E', day: 0 }, full, ['z'])).toContain('5 stops on Day 1');
   });
 });

@@ -30,6 +30,14 @@ export function button(label: string, onClick: () => void, cls = 'btn', attrs: R
   return h('button', { class: cls, text: label, attrs: { type: 'button', ...attrs }, on: { click: () => onClick() } });
 }
 
+/** SVG element with plain attributes, for the small drawings the page makes itself. */
+export function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, ...children: SVGElement[]): SVGElementTagNameMap[K] {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  el.append(...children);
+  return el;
+}
+
 /** Small seeded generator, so the map's decorative marks are identical on every visit. */
 export function seeded(seed: number): () => number {
   let a = seed >>> 0;

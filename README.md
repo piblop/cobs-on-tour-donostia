@@ -10,11 +10,12 @@ Built with Vite, TypeScript, three.js and GSAP. All art and audio are procedural
 
 The site also has a companion page at `planner/` (for example `https://<username>.github.io/<repository>/planner/`): a San Sebastián trip planner that uses the game's 3D bay as its map.
 
-- An opening film flies over the bay from dawn to golden hour. Skip it with the button or Escape; replay it from the top bar.
-- Pick places from the markers or the strip along the bottom. Starred places are the headline sights.
-- Add places to days, reorder them, write notes, watch the route, or press **Play this day** to fly the stops in order.
-- Switch between dawn, day, golden hour and night.
-- The plan saves in the browser, and can be copied as text or printed.
+- An opening film flies over the bay from dawn to golden hour. Skip it with the button or Escape; replay it from the top of the page.
+- The page is a planning sheet: a rack of place tiles and your days on the left, the 3D bay as the map on the right (on a phone, the map stays on top).
+- Drag a tile onto a day, or use its plus button. Starred tiles are the headline sights.
+- Reorder stops, move them between days, write notes, watch the route, or press **Play** to fly a day's stops in order.
+- Switch the map between dawn, day, golden hour and night.
+- The plan saves in the browser. **Copy share link** puts the whole plan in the link, so nothing is uploaded; a shared plan is not saved over your own until you change it. It can also be printed.
 
 The planner reads the same content tables as the game, so place notes are still flagged for human review (see `docs/FACT_CHECK.md`). Bars use made-up names and say which real places inspired them.
 
@@ -106,7 +107,7 @@ src/engine   loop, input, camera, renderer, state, events
 src/world    map layout, collisions, buildings, scenery, locations
 src/crew     characters and movement
 src/ui       title, HUD, polaroid card, pause menu (scrapbook style)
-src/planner  trip planner page (film, camera, markers, plan logic)
+src/planner  trip planner page (film, camera, markers, rack, plan logic)
 src/data     editable content tables + validation
 tests/unit   Vitest logic tests
 tests/e2e    Playwright smoke tests

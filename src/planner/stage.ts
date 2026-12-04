@@ -71,6 +71,9 @@ export class Stage {
     scene.add(createBuildings().group);
     this.renderer = new Renderer(container, scene, this.camera, () => {});
     this.renderer.canvas.setAttribute('aria-label', 'Donostia / San Sebastián in 3D');
+    // Draw into the map pane, whatever size it is, rather than the whole window.
+    this.renderer.viewport = () => ({ w: container.clientWidth, h: container.clientHeight });
+    new ResizeObserver(() => this.renderer.resize()).observe(container);
     this.scenery = createScenery();
     scene.add(this.scenery.group);
     this.dayNight = new DayNight(this.scenery, scene, this.renderer.renderer, startHour);
@@ -107,5 +110,10 @@ export class Stage {
 
   render(): void {
     this.renderer.render();
+  }
+
+  /** A small still of the current camera view, as a JPEG data URL. */
+  still(width: number, height: number): string {
+    return this.renderer.snapshot(width, height);
   }
 }

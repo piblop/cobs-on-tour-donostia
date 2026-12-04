@@ -17,6 +17,9 @@
     "check": "npm run typecheck && npm run validate && npm test"
   },
   "dependencies": {
+    "@fontsource/big-shoulders-display": "5.3.0",
+    "@fontsource/instrument-sans": "5.3.0",
+    "@fontsource/newsreader": "5.3.0",
     "gsap": "3.15.0",
     "three": "0.186.1"
   },
