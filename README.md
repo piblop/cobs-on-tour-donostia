@@ -19,6 +19,16 @@ The site also has a companion page at `planner/` (for example `https://<username
 
 The planner reads the same content tables as the game, so place notes are still flagged for human review (see `docs/FACT_CHECK.md`). Bars use made-up names and say which real places inspired them.
 
+## France and the Channel Islands trip page
+
+A third page at `france/` plans a longer trip from Bordeaux to Guernsey. Its nine stops come from a shared list of key destinations; points of interest were added for each one.
+
+- **Route** lists the stops in travelling order. Open one to read about it and press **+ Add** on its points of interest. Places that were on the original list are marked.
+- **My plan** starts from a suggested ten days that you can reorder, move between days, annotate, share by link, print or clear. Trips can be one to fourteen days.
+- The **map** is a hand-drawn sketch (no map tiles, nothing fetched). Press a numbered pin to zoom in and open that stop. On a phone it is its own tab.
+
+Every claim on this page is still flagged for human review in `docs/FACT_CHECK.md`. Distances are straight lines, not driving distances.
+
 ## Controls
 
 | Action | Keyboard / mouse | Controller |
@@ -108,6 +118,7 @@ src/world    map layout, collisions, buildings, scenery, locations
 src/crew     characters and movement
 src/ui       title, HUD, polaroid card, pause menu (scrapbook style)
 src/planner  trip planner page (film, camera, markers, rack, plan logic)
+src/france   France trip page (sketch map, route, day plan)
 src/data     editable content tables + validation
 tests/unit   Vitest logic tests
 tests/e2e    Playwright smoke tests

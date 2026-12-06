@@ -69,6 +69,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         planner: fileURLToPath(new URL('./planner/index.html', import.meta.url)),
+        france: fileURLToPath(new URL('./france/index.html', import.meta.url)),
       },
     },
   },

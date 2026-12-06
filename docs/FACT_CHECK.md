@@ -7,7 +7,7 @@ Nothing in the game is verified until a human checks the claim and sets `needsRe
 
 **Verify current star counts before sharing.** (Applies to the tasting-menu restaurants once they are added.)
 
-Pending review: 31 of 31 claims.
+Pending review: 84 of 84 claims.
 
 | Table | ID | Shown as | Claim | Source |
 | --- | --- | --- | --- | --- |
@@ -42,3 +42,56 @@ Pending review: 31 of 31 claims.
 | foods | `fried-cod-peppers` | Fried cod with green peppers | Fried salt cod with green peppers often follows the omelette at a cider-house feast. | unsourced |
 | foods | `sagardoa` | Cider from the barrel | In Basque cider houses, cider is caught in the glass straight from the barrel when someone calls “Txotx!”. | unsourced |
 | foods | `apple-juice` | Fresh apple juice | Cider houses usually have fresh apple juice for anyone not drinking cider. | unsourced |
+| france | `bordeaux` | Bordeaux | Bordeaux sits on a bend of the Garonne. Its historic centre, the Port of the Moon, has been a UNESCO World Heritage Site since 2007. | https://en.wikipedia.org/wiki/Bordeaux |
+| france | `bdx-bourse` | Place de la Bourse and Miroir d’eau | Place de la Bourse is an 18th-century square on the river. The Miroir d’eau reflecting pool in front of it opened in 2006. | https://en.wikipedia.org/wiki/Place_de_la_Bourse |
+| france | `bdx-cathedral` | Cathédrale Saint-André and Tour Pey-Berland | Bordeaux Cathedral stands beside the Tour Pey-Berland, its separate 15th-century bell tower, which visitors can climb. | https://en.wikipedia.org/wiki/Bordeaux_Cathedral |
+| france | `bdx-cloche` | Grosse Cloche | The Grosse Cloche is a medieval gate and belfry, one of the oldest belfries in France. | https://en.wikipedia.org/wiki/Grosse_cloche_de_Bordeaux |
+| france | `bdx-vin` | La Cité du Vin | La Cité du Vin is a museum about the wine cultures of the world. It opened in 2016. | https://en.wikipedia.org/wiki/Cité_du_Vin |
+| france | `bdx-catherine` | Rue Sainte-Catherine | Rue Sainte-Catherine is a pedestrian shopping street more than a kilometre long. | https://en.wikipedia.org/wiki/Rue_Sainte-Catherine_(Bordeaux) |
+| france | `la-rochelle` | La Rochelle | La Rochelle is an Atlantic port whose old harbour entrance is guarded by medieval towers. | https://en.wikipedia.org/wiki/La_Rochelle |
+| france | `lr-port` | Vieux Port and its towers | The old harbour is entered between the Tour Saint-Nicolas and the Tour de la Chaîne. The Tour de la Lanterne stands a little further along the walls. | https://en.wikipedia.org/wiki/Vieux-Port_de_La_Rochelle |
+| france | `lr-horloge` | Grosse Horloge and the arcades | The Grosse Horloge is a gateway clock tower between the old harbour and the arcaded streets of the old town. | https://en.wikipedia.org/wiki/La_Rochelle |
+| france | `lr-aquarium` | Aquarium La Rochelle | Aquarium La Rochelle is a large public aquarium beside the old harbour. | https://en.wikipedia.org/wiki/La_Rochelle_Aquarium |
+| france | `lr-re` | Île de Ré | Île de Ré is linked to the mainland near La Rochelle by a toll bridge that opened in 1988. | https://en.wikipedia.org/wiki/Île_de_Ré |
+| france | `vannes` | Vannes | Vannes is a walled town at the head of the Gulf of Morbihan, on the south coast of Brittany. | https://en.wikipedia.org/wiki/Vannes |
+| france | `van-remparts` | Remparts de Vannes | The ramparts still enclose much of the old town, with formal gardens laid out at their foot. | https://en.wikipedia.org/wiki/Vannes |
+| france | `van-cathedral` | Cathédrale Saint-Pierre | Saint-Pierre Cathedral, in the heart of the walled town, mixes Romanesque, Gothic and later styles. | https://en.wikipedia.org/wiki/Vannes_Cathedral |
+| france | `van-henri` | Place Henri IV | Place Henri IV is lined with timber-framed houses. Nearby is the carved house sign known as “Vannes and his wife”. | https://en.wikipedia.org/wiki/Vannes |
+| france | `van-port` | Port de Vannes | The marina runs right up to the old town at the Porte Saint-Vincent. | https://en.wikipedia.org/wiki/Vannes |
+| france | `van-golfe` | Gulf of Morbihan boat trip | The Gulf of Morbihan is an almost enclosed sea dotted with islands. Boats run to Île-aux-Moines and Île d’Arz. | https://en.wikipedia.org/wiki/Gulf_of_Morbihan |
+| france | `le-palais` | Le Palais, Belle-Île | Le Palais is the main port of Belle-Île-en-Mer, the largest of Brittany’s islands. Ferries arrive from Quiberon. | https://en.wikipedia.org/wiki/Le_Palais |
+| france | `bi-citadelle` | Citadelle Vauban | The citadel above the harbour was strengthened by the military engineer Vauban in the 17th century. | https://en.wikipedia.org/wiki/Le_Palais |
+| france | `bi-coton` | Aiguilles de Port-Coton | The Aiguilles de Port-Coton are sea stacks on the island’s wild west coast, painted by Claude Monet in 1886. | https://en.wikipedia.org/wiki/Belle-Île-en-Mer |
+| france | `bi-sauzon` | Sauzon | Sauzon is a small harbour village of pastel-coloured houses on the north coast of the island. | https://en.wikipedia.org/wiki/Sauzon |
+| france | `bi-poulains` | Pointe des Poulains | Pointe des Poulains is the island’s north-west tip, with a lighthouse and the former summer home of the actress Sarah Bernhardt. | https://en.wikipedia.org/wiki/Belle-Île-en-Mer |
+| france | `bi-donnant` | Plage de Donnant | Plage de Donnant is a sandy beach on the wild coast, known for its surf. | https://en.wikipedia.org/wiki/Belle-Île-en-Mer |
+| france | `dinan` | Dinan | Dinan is a medieval walled town above the river Rance, known for its half-timbered houses. | https://en.wikipedia.org/wiki/Dinan |
+| france | `din-centre` | Centre historique de Dinan | The old town keeps its cobbled streets and half-timbered houses inside long stretches of ramparts. | https://en.wikipedia.org/wiki/Dinan |
+| france | `din-jerzual` | Rue du Jerzual | Rue du Jerzual is a steep cobbled street running from the old town down to the port. | https://en.wikipedia.org/wiki/Dinan |
+| france | `din-chateau` | Château de Dinan | The Château de Dinan includes a keep built in the 14th century. | https://en.wikipedia.org/wiki/Château_de_Dinan |
+| france | `din-horloge` | Tour de l’Horloge | The Tour de l’Horloge is a 15th-century belfry with a view over the rooftops. | https://en.wikipedia.org/wiki/Dinan |
+| france | `din-port` | Port de Dinan | The little port lies on the Rance below the town, beneath a tall viaduct. | https://en.wikipedia.org/wiki/Dinan |
+| france | `saint-malo` | Saint-Malo | Saint-Malo is a walled port city on the Channel coast of Brittany, once a base for corsairs. | https://en.wikipedia.org/wiki/Saint-Malo |
+| france | `sm-remparts` | Les Remparts de Saint-Malo | A walk along the top of the ramparts goes all the way around the old town. | https://en.wikipedia.org/wiki/Saint-Malo |
+| france | `sm-intramuros` | Intra-Muros and Cathédrale Saint-Vincent | The walled city was largely destroyed in 1944 and rebuilt after the war. Saint-Vincent Cathedral stands at its centre. | https://en.wikipedia.org/wiki/Saint-Malo |
+| france | `sm-grandbe` | Grand Bé | Grand Bé is a tidal islet that can be reached on foot at low tide. The writer Chateaubriand is buried there. | https://en.wikipedia.org/wiki/Grand_Bé |
+| france | `sm-fort` | Fort National | Fort National was built in 1689 to plans by Vauban, on a tidal rock just off the beach. | https://en.wikipedia.org/wiki/Fort_National |
+| france | `sm-sillon` | Plage du Sillon | The Grande Plage du Sillon is Saint-Malo’s longest beach, running east from the walled city. | https://en.wikipedia.org/wiki/Saint-Malo |
+| france | `mont-saint-michel` | Mont Saint-Michel | Mont-Saint-Michel is a tidal island in Normandy topped by an abbey. The Mont and its bay became a UNESCO World Heritage Site in 1979. | https://en.wikipedia.org/wiki/Mont-Saint-Michel |
+| france | `msm-abbaye` | The Abbey | The abbey crowns the rock. Its Gothic north side is known as La Merveille, “the Marvel”. | https://en.wikipedia.org/wiki/Mont-Saint-Michel_Abbey |
+| france | `msm-rue` | Grande Rue | The Grande Rue is the main street, climbing from the gate towards the abbey. | https://en.wikipedia.org/wiki/Mont-Saint-Michel |
+| france | `msm-remparts` | The ramparts | The ramparts around the village give wide views across the bay. | https://en.wikipedia.org/wiki/Mont-Saint-Michel |
+| france | `msm-baie` | The bay at high and low tide | The bay has some of the largest tidal ranges in Europe. Walks across the sands should only be made with a qualified guide. | https://en.wikipedia.org/wiki/Mont-Saint-Michel_Bay |
+| france | `msm-pont` | The bridge walk | Visitors park on the mainland and reach the Mont by shuttle or on foot, across a bridge that opened in 2014. | https://en.wikipedia.org/wiki/Mont-Saint-Michel |
+| france | `jersey` | Jersey | Jersey is the largest of the Channel Islands. It is a self-governing Crown Dependency, not part of France or the United Kingdom. | https://en.wikipedia.org/wiki/Jersey |
+| france | `jer-orgueil` | Mont Orgueil Castle | Mont Orgueil Castle has overlooked the harbour at Gorey since the 13th century. | https://en.wikipedia.org/wiki/Mont_Orgueil |
+| france | `jer-elizabeth` | Elizabeth Castle | Elizabeth Castle stands on a tidal island off St Helier, reached by a causeway at low tide or by ferry. | https://en.wikipedia.org/wiki/Elizabeth_Castle |
+| france | `jer-tunnels` | Jersey War Tunnels | The Jersey War Tunnels were dug during the German occupation of 1940 to 1945 and are now a museum. | https://en.wikipedia.org/wiki/Jersey_War_Tunnels |
+| france | `jer-brelade` | St Brelade’s Bay | St Brelade’s Bay is a sheltered sandy beach on the south-west coast. | https://en.wikipedia.org/wiki/Saint_Brélade |
+| france | `jer-corbiere` | La Corbière lighthouse | La Corbière lighthouse stands on a tidal rock at the island’s south-west tip. | https://en.wikipedia.org/wiki/La_Corbière |
+| france | `guernsey` | Guernsey | Guernsey is the second largest of the Channel Islands. Its capital is St Peter Port. | https://en.wikipedia.org/wiki/Guernsey |
+| france | `gue-cornet` | Castle Cornet | Castle Cornet has guarded the harbour of St Peter Port for about 800 years. | https://en.wikipedia.org/wiki/Castle_Cornet |
+| france | `gue-hauteville` | Hauteville House | Hauteville House was the home of Victor Hugo during his exile, from 1856 to 1870. | https://en.wikipedia.org/wiki/Hauteville_House |
+| france | `gue-candie` | Candie Gardens | Candie Gardens are Victorian public gardens above St Peter Port. | https://en.wikipedia.org/wiki/Candie_Gardens |
+| france | `gue-chapel` | The Little Chapel | The Little Chapel is a tiny chapel decorated with broken china, pebbles and shells. | https://en.wikipedia.org/wiki/Little_Chapel |
+| france | `gue-cobo` | Cobo Bay | Cobo Bay is a sandy beach on the west coast of the island. | https://en.wikipedia.org/wiki/Castel,_Guernsey |

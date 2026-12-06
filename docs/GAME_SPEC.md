@@ -1041,3 +1041,17 @@ A second page of the same site, at `planner/`, for planning a real visit. It is 
 - **Saving and sharing.** The plan lives in `localStorage` under its own key and is parsed as untrusted data. "Copy share link" encodes the plan in the URL hash (nothing is uploaded); a plan opened from a link is validated the same way, wins over the saved one, and is not saved until the viewer edits it. The plan can be printed.
 - **Honesty.** Bars keep their made-up names and say which real places inspired them. Place notes stay `needsReview: true` until a human checks them, and the planner says so.
 - **Same rules as the game.** No network requests, no inline styles or HTML insertion (the production CSP applies to this page too), keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 30. France and the Channel Islands trip page (companion page)
+
+A third page of the same site, at `france/`, for planning a real road trip. It shares no save data with the game or the Donostia planner.
+
+- **Content.** `src/data/france.ts` holds nine stops in travelling order (Bordeaux, La Rochelle, Vannes, Le Palais on Belle-Île, Dinan, Saint-Malo, Mont Saint-Michel, Jersey, Guernsey) taken from a shared list of key destinations, each with added points of interest, and a suggested ten-day plan. Three list entries that are sights rather than towns appear as marked points of interest. Every claim carries a source and `needsReview: true`.
+- **Map.** A hand-drawn sketch of the coast as longitude and latitude points (`src/france/geo.ts`), rendered as SVG. No map tiles and no network requests. Numbered pins open a stop and zoom the map; ferry legs are dashed. It is a picture to plan against, not a chart.
+- **Simple to navigate.** The same look and tab pattern as the Donostia planner: **Route** and **My plan**, with the map beside them, and **Map** as a third tab on narrow screens.
+- **Planning.** One to fourteen days, reusing the plan logic in `src/planner/plan.ts`. A new visitor starts from the suggested plan; it can be edited, cleared or restored. Days are titled after the stops they touch.
+- **Saving and sharing.** Its own `localStorage` key, parsed as untrusted data, plus the same share-link and print behaviour as the Donostia planner.
+- **Honesty.** Distances are straight lines and say so. The page reminds travellers that the Channel Islands are outside France and the EU and that ferries and tides must be checked. No surnames or other private details from the shared list are stored.
+- **Same rules as the game.** No inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.

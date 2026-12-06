@@ -139,3 +139,38 @@ describe('cobba', () => {
     expect(cobbaSays({ kind: 'added', name: 'E', day: 0 }, full, ['z'])).toContain('5 stops on Day 1');
   });
 });
+
+describe('France trip page', () => {
+  it('starts from a suggested plan made only of known places, each planned once', async () => {
+    const { suggestedPlan, validPoiIds } = await import('../../src/france/trip.ts');
+    const ids = suggestedPlan().days.flatMap((d) => d.stops);
+    expect(ids.length).toBeGreaterThan(20);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.every((id) => validPoiIds.has(id))).toBe(true);
+  });
+
+  it('names a day after the stops it touches', async () => {
+    const { dayTitle, suggestedPlan } = await import('../../src/france/trip.ts');
+    const plan = suggestedPlan();
+    expect(dayTitle(plan, 0)).toBe('Day 1 · Bordeaux');
+    expect(dayTitle({ version: 1, days: [{ stops: ['sm-remparts', 'din-centre', 'sm-fort'], note: '' }] }, 0)).toBe('Day 1 · Saint-Malo and Dinan');
+    expect(dayTitle({ version: 1, days: [{ stops: [], note: '' }] }, 0)).toBe('Day 1');
+  });
+
+  it('measures legs in a straight line and marks arrivals on islands as ferries', async () => {
+    const { routeLegs } = await import('../../src/france/trip.ts');
+    const legs = routeLegs();
+    expect(legs).toHaveLength(8);
+    expect(legs[0].km).toBeGreaterThan(130);
+    expect(legs[0].km).toBeLessThan(180);
+    expect(legs.filter((l) => l.ferry).map((l) => l.to.id)).toEqual(['le-palais', 'jersey', 'guernsey']);
+  });
+
+  it('keeps longer trips when a plan is read back with the page limit', async () => {
+    const { decodePlan, encodePlan } = await import('../../src/planner/plan.ts');
+    const { suggestedPlan, validPoiIds } = await import('../../src/france/trip.ts');
+    const plan = suggestedPlan();
+    expect(decodePlan(`#plan=${encodePlan(plan)}`, validPoiIds, 14)).toEqual(plan);
+    expect(decodePlan(`#plan=${encodePlan(plan)}`, validPoiIds)?.days).toHaveLength(7);
+  });
+});

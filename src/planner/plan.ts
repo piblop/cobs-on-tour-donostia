@@ -20,13 +20,13 @@ export interface Plan {
   days: DayPlan[];
 }
 
-function clampDays(n: number): number {
+function clampDays(n: number, max: number = MAX_DAYS): number {
   if (!Number.isFinite(n)) return DEFAULT_DAYS;
-  return Math.min(MAX_DAYS, Math.max(MIN_DAYS, Math.round(n)));
+  return Math.min(max, Math.max(MIN_DAYS, Math.round(n)));
 }
 
-export function emptyPlan(dayCount: number = DEFAULT_DAYS): Plan {
-  return { version: 1, days: Array.from({ length: clampDays(dayCount) }, () => ({ stops: [], note: '' })) };
+export function emptyPlan(dayCount: number = DEFAULT_DAYS, maxDays: number = MAX_DAYS): Plan {
+  return { version: 1, days: Array.from({ length: clampDays(dayCount, maxDays) }, () => ({ stops: [], note: '' })) };
 }
 
 /** Which day (0-based) a place is planned on, or -1. */
@@ -76,8 +76,8 @@ export function setNote(plan: Plan, day: number, note: string): Plan {
  * Change the trip length. Shortening never loses anything: stops and notes
  * from the removed days are appended to the last remaining day.
  */
-export function setDayCount(plan: Plan, count: number): Plan {
-  const n = clampDays(count);
+export function setDayCount(plan: Plan, count: number, maxDays: number = MAX_DAYS): Plan {
+  const n = clampDays(count, maxDays);
   if (n === plan.days.length) return plan;
   if (n > plan.days.length) {
     const extra = Array.from({ length: n - plan.days.length }, () => ({ stops: [] as string[], note: '' }));
@@ -96,12 +96,12 @@ export function setDayCount(plan: Plan, count: number): Plan {
  * Rebuild a plan from stored data. Anything unexpected is dropped: unknown
  * place ids, duplicates, wrong types, oversized notes, extra days.
  */
-export function parsePlan(raw: unknown, validIds: ReadonlySet<string>): Plan {
+export function parsePlan(raw: unknown, validIds: ReadonlySet<string>, maxDays: number = MAX_DAYS): Plan {
   if (typeof raw !== 'object' || raw === null) return emptyPlan();
   const rawDays = (raw as { days?: unknown }).days;
   if (!Array.isArray(rawDays) || rawDays.length < MIN_DAYS) return emptyPlan();
   const seen = new Set<string>();
-  const days: DayPlan[] = rawDays.slice(0, MAX_DAYS).map((d: unknown) => {
+  const days: DayPlan[] = rawDays.slice(0, maxDays).map((d: unknown) => {
     const stops: string[] = [];
     let note = '';
     if (typeof d === 'object' && d !== null) {
@@ -122,10 +122,10 @@ export function parsePlan(raw: unknown, validIds: ReadonlySet<string>): Plan {
 }
 
 /** Parse a stored JSON string; a broken or missing save gives a fresh plan. */
-export function parseStoredPlan(text: string | null, validIds: ReadonlySet<string>): Plan {
+export function parseStoredPlan(text: string | null, validIds: ReadonlySet<string>, maxDays: number = MAX_DAYS): Plan {
   if (!text) return emptyPlan();
   try {
-    return parsePlan(JSON.parse(text), validIds);
+    return parsePlan(JSON.parse(text), validIds, maxDays);
   } catch {
     return emptyPlan();
   }
@@ -142,7 +142,7 @@ export function encodePlan(plan: Plan): string {
 }
 
 /** Read a plan back out of a location hash such as "#plan=abc". Share links are untrusted, so the result is sanitised. */
-export function decodePlan(hash: string, validIds: ReadonlySet<string>): Plan | null {
+export function decodePlan(hash: string, validIds: ReadonlySet<string>, maxDays: number = MAX_DAYS): Plan | null {
   const m = /plan=([A-Za-z0-9_-]{1,6000})/.exec(hash);
   if (!m) return null;
   try {
@@ -150,7 +150,7 @@ export function decodePlan(hash: string, validIds: ReadonlySet<string>): Plan | 
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
     const raw: unknown = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { days?: unknown }).days)) return null;
-    return parsePlan(raw, validIds);
+    return parsePlan(raw, validIds, maxDays);
   } catch {
     return null;
   }

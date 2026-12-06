@@ -9,6 +9,7 @@ import { bars } from './restaurants.ts';
 import { wishes } from './wishes.ts';
 import { banter } from './banter.ts';
 import { placeKinds, plannerPlaces } from './planner.ts';
+import { franceStops, franceSuggestedDays, FRANCE_MAX_DAYS } from './france.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -154,6 +155,25 @@ export function validateContent(): ContentIssue[] {
   }
   if (!plannerPlaces.some((p) => p.major)) issues.push({ table: 'planner', id: '*', message: 'mark at least one headline place' });
 
+  // France trip page.
+  const francePois = franceStops.flatMap((st) => st.pois);
+  checkUnique('france', [...franceStops.map((st) => st.id), ...francePois.map((p) => p.id)], issues);
+  for (const st of franceStops) {
+    if (!st.name.trim() || !st.arrive.trim()) issues.push({ table: 'france', id: st.id, message: 'name or arrive is empty' });
+    if (!(st.lat > 44 && st.lat < 50 && st.lon > -5.3 && st.lon < 0.4)) issues.push({ table: 'france', id: st.id, message: 'coordinates are off the map' });
+    if (st.pois.length === 0) issues.push({ table: 'france', id: st.id, message: 'has no points of interest' });
+    checkFact('france', st.id, st.fact, issues);
+    for (const p of st.pois) {
+      if (!p.name.trim()) issues.push({ table: 'france', id: p.id, message: 'name is empty' });
+      checkFact('france', p.id, p.fact, issues);
+    }
+  }
+  const francePoiIds = new Set(francePois.map((p) => p.id));
+  const suggested = franceSuggestedDays.flat();
+  if (franceSuggestedDays.length > FRANCE_MAX_DAYS) issues.push({ table: 'france', id: 'suggested', message: 'more days than the page allows' });
+  if (new Set(suggested).size !== suggested.length) issues.push({ table: 'france', id: 'suggested', message: 'a point of interest is planned twice' });
+  for (const id of suggested) if (!francePoiIds.has(id)) issues.push({ table: 'france', id: 'suggested', message: `unknown point of interest "${id}"` });
+
   return issues;
 }
 
@@ -166,5 +186,9 @@ export function collectFacts(): Array<{ table: string; id: string; name: string;
   return [
     ...locations.map((l) => ({ table: 'locations', id: l.id, name: l.name, fact: l.fact })),
     ...foods.map((f) => ({ table: 'foods', id: f.id, name: f.name, fact: f.fact })),
+    ...franceStops.flatMap((st) => [
+      { table: 'france', id: st.id, name: st.name, fact: st.fact },
+      ...st.pois.map((p) => ({ table: 'france', id: p.id, name: p.name, fact: p.fact })),
+    ]),
   ];
 }
