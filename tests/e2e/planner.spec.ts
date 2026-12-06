@@ -8,7 +8,8 @@ async function openPlanner(page: Page) {
 
 async function skipFilm(page: Page) {
   await page.getByRole('button', { name: 'Skip film' }).click();
-  await expect(page.locator('.film')).toHaveCount(0);
+  // The fade is 0.7 s on a real GPU; software rendering in CI can stretch it several times over.
+  await expect(page.locator('.film')).toHaveCount(0, { timeout: 20_000 });
 }
 
 test('planner: opens with the film, then plans days that survive a reload and a share link', async ({ page }) => {

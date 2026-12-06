@@ -749,23 +749,47 @@ async function boot(): Promise<void> {
   await stage.warmUp();
   beacons.group.visible = false;
   director.drift = 0;
-  // The pictures are tiny, so draw them on a tiny canvas instead of the full-size one.
-  const fullSize = stage.renderer.viewport;
-  stage.renderer.viewport = () => ({ w: 288, h: 180 });
-  stage.renderer.resize();
-  for (const p of places) {
-    director.jump(p.shot);
-    director.update(0);
-    stage.lightFocus.copy(director.target);
-    stage.update(0, true);
-    const still = stage.still(288, 180);
-    if (still) thumbs.set(p.id, still);
+  // The pictures never change between visits, so they are kept from last time. Bump the key when the town's look changes.
+  const THUMBS_KEY = 'cobs-planner-thumbs-v1';
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(THUMBS_KEY) ?? 'null');
+    if (kept && typeof kept === 'object') {
+      for (const p of places) {
+        const v = (kept as Record<string, unknown>)[p.id];
+        if (typeof v === 'string' && v.startsWith('data:image/jpeg;base64,')) thumbs.set(p.id, v);
+      }
+    }
+  } catch {
+    // No storage, or an unreadable cache: just take the pictures again.
   }
-  stage.renderer.viewport = fullSize;
-  stage.renderer.resize();
+  if (thumbs.size < places.length) {
+    // The pictures are tiny, so draw them on a tiny canvas instead of the full-size one.
+    const fullSize = stage.renderer.viewport;
+    stage.renderer.viewport = () => ({ w: 288, h: 180 });
+    stage.renderer.resize();
+    for (const p of places) {
+      director.jump(p.shot);
+      director.update(0);
+      stage.lightFocus.copy(director.target);
+      stage.update(0, true);
+      const still = stage.still(288, 180);
+      if (still) thumbs.set(p.id, still);
+    }
+    stage.renderer.viewport = fullSize;
+    stage.renderer.resize();
+    try {
+      if (thumbs.size === places.length) localStorage.setItem(THUMBS_KEY, JSON.stringify(Object.fromEntries(thumbs)));
+    } catch {
+      // Storage full or blocked: the pictures are simply retaken next visit.
+    }
+  }
   beacons.group.visible = true;
   director.drift = 1;
   director.jump(homeView());
+  // Draw one frame behind the loading card, so the film's first frame is not the one that uploads the town.
+  director.update(0);
+  stage.update(0, true);
+  stage.render();
   renderAll();
   beacons.setRoute(plan.days[activeDay].stops);
   requestAnimationFrame(tick);
