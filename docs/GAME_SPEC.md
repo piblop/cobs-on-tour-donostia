@@ -1055,3 +1055,15 @@ A third page of the same site, at `france/`, for planning a real road trip. It s
 - **Saving and sharing.** Its own `localStorage` key, parsed as untrusted data, plus the same share-link and print behaviour as the Donostia planner.
 - **Honesty.** Distances are straight lines and say so. The page reminds travellers that the Channel Islands are outside France and the EU and that ferries and tides must be checked. No surnames or other private details from the shared list are stored.
 - **Same rules as the game.** No inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 31. Advert page for the whole trip (companion page)
+
+A fourth page of the same site, at `tour/`, that advertises the 2027 trip's three legs: Spain (Donostia), France (Bordeaux to Mont Saint-Michel) and the Channel Islands (Jersey and Guernsey). It keeps no save data.
+
+- **Content.** `src/data/tour.ts` names the three legs and points at existing content by id: sights from `src/data/locations.ts` and stops from `src/data/france.ts`. It states no facts of its own. The six food stops on the shared list are shown by name only, as they appear on the list, with a reminder to check they are open.
+- **Film.** About 31 seconds in five scenes: a 2027 title card, Donostia's bay with the listed bars on a ticker, the France route drawing itself stop by stop on the France page's sketch map, a ferry crossing to Jersey and Guernsey, and the three legs side by side with the four friends' first names (from `src/data/crew.ts`). Scenes are cut with striped wipes in each leg's colour. Every frame is a pure function of time (`src/tour/timeline.ts`), drawn as one SVG through attributes only, so it can be paused, replayed and scrubbed with a slider. It has no sound. It starts by itself; with reduced motion it waits on its last frame as a poster until Play is pressed. A short transcript sits below it.
+- **Pick your coast.** Three large buttons, one leg on screen at a time: the plan for that leg in a line, tiles for its sights or stops with their existing notes, and links into the game, the Donostia planner or the France planner. "Share this leg" makes a `#leg=` link; the hash is read as untrusted data and anything unknown is ignored.
+- **Honesty.** Notes are the same `needsReview` text as elsewhere and the page says so. No surnames or other private details from the shared list are stored.
+- **Same rules as the game.** No network requests, no inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.

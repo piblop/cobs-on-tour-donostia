@@ -20,7 +20,11 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 760 },
-        launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+        launchOptions: {
+          args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+          // Set PW_CHROMIUM_PATH to use a browser that is already installed instead of Playwright's download.
+          executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+        },
       },
     },
   ],

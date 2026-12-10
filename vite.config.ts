@@ -64,12 +64,13 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2022',
     chunkSizeWarningLimit: 1200,
-    // Two pages: the game at the root and the trip planner under /planner/.
+    // Four pages: the game at the root, the two planners, and the advert for the whole trip.
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         planner: fileURLToPath(new URL('./planner/index.html', import.meta.url)),
         france: fileURLToPath(new URL('./france/index.html', import.meta.url)),
+        tour: fileURLToPath(new URL('./tour/index.html', import.meta.url)),
       },
     },
   },

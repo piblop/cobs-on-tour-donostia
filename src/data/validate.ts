@@ -10,6 +10,7 @@ import { wishes } from './wishes.ts';
 import { banter } from './banter.ts';
 import { placeKinds, plannerPlaces } from './planner.ts';
 import { franceStops, franceSuggestedDays, FRANCE_MAX_DAYS } from './france.ts';
+import { tourLegs } from './tour.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -173,6 +174,20 @@ export function validateContent(): ContentIssue[] {
   if (franceSuggestedDays.length > FRANCE_MAX_DAYS) issues.push({ table: 'france', id: 'suggested', message: 'more days than the page allows' });
   if (new Set(suggested).size !== suggested.length) issues.push({ table: 'france', id: 'suggested', message: 'a point of interest is planned twice' });
   for (const id of suggested) if (!francePoiIds.has(id)) issues.push({ table: 'france', id: 'suggested', message: `unknown point of interest "${id}"` });
+
+  // Advert page: every leg points at real content, and every France stop belongs to exactly one leg.
+  checkUnique('tour', tourLegs.map((l) => l.id), issues);
+  for (const l of tourLegs) {
+    if (!l.name.trim() || !l.where.trim() || !l.pitch.trim() || !l.tally.trim()) issues.push({ table: 'tour', id: l.id, message: 'a text field is empty' });
+    if (l.links.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nowhere to go next' });
+    if (l.sights.length + l.stops.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nothing to show' });
+    for (const id of l.sights) if (!locations.some((x) => x.id === id)) issues.push({ table: 'tour', id: l.id, message: `unknown location "${id}"` });
+    for (const id of l.stops) if (!franceStops.some((x) => x.id === id)) issues.push({ table: 'tour', id: l.id, message: `unknown stop "${id}"` });
+  }
+  const tourStops = tourLegs.flatMap((l) => l.stops);
+  for (const st of franceStops) {
+    if (tourStops.filter((id) => id === st.id).length !== 1) issues.push({ table: 'tour', id: st.id, message: 'each France stop should be in exactly one leg' });
+  }
 
   return issues;
 }
