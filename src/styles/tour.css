@@ -421,81 +421,12 @@ button {
   }
 }
 
-/* --- Film artwork (SVG user units, 1600 by 900) ----------------------------- */
+/* --- Film artwork (SVG user units, 1600 by 900) -----------------------------
+   Shapes take their colours and gradients from attributes set in src/tour/film.ts.
+   This part styles the lettering and the line work. */
 .tf-svg text {
   font-family: var(--display);
   font-weight: 800;
-}
-
-.tf-navy {
-  fill: var(--navy);
-}
-
-.tf-paper {
-  fill: var(--paper);
-}
-
-.tf-sand {
-  fill: var(--sand);
-}
-
-.tf-inkfill {
-  fill: var(--ink);
-}
-
-.tf-gold {
-  fill: var(--gold);
-}
-
-.tf-sky {
-  fill: #f6d7ae;
-}
-
-.tf-sun {
-  fill: #ffb347;
-}
-
-.tf-hill {
-  fill: #3c5a45;
-}
-
-.tf-sea {
-  fill: var(--sea);
-}
-
-.tf-deep {
-  fill: var(--deep);
-}
-
-.tf-wave {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.tf-wave-deep {
-  stroke: rgba(255, 255, 255, 0.13);
-}
-
-.tf-rail {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 7;
-  stroke-dasharray: 3 26;
-  stroke-linecap: round;
-}
-
-.tf-leg-spain {
-  fill: var(--leg-spain);
-}
-
-.tf-leg-france {
-  fill: var(--leg-france);
-}
-
-.tf-leg-islands {
-  fill: var(--leg-islands);
 }
 
 .tf-svg .tf-ink {
@@ -521,7 +452,6 @@ button {
 }
 
 .tf-year {
-  fill: var(--paper);
   font-size: 380px;
 }
 
@@ -545,10 +475,16 @@ button {
   letter-spacing: 6px;
 }
 
+/* The offset copy under large lettering. Declared after the colours so it wins. */
+.tf-svg .tf-shadow {
+  fill: #06141a;
+  opacity: 0.28;
+}
+
 .tf-stamp {
   fill: var(--paper);
   stroke: var(--ink);
-  stroke-width: 10;
+  stroke-width: 12;
   paint-order: stroke;
   stroke-linejoin: round;
   font-size: 118px;
@@ -561,8 +497,35 @@ button {
   white-space: pre;
 }
 
-.tf-map-sea {
-  fill: #cfe4e2;
+.tf-wave {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.tf-wave-deep {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.tf-rail {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-dasharray: 3 26;
+  stroke-linecap: round;
+}
+
+.tf-gull {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tf-landfill {
+  fill: var(--sand);
 }
 
 .tf-land {
@@ -572,14 +535,21 @@ button {
   stroke-linejoin: round;
 }
 
-.tf-landfill {
-  fill: var(--sand);
-}
-
 .tf-river {
   fill: none;
   stroke: #8fb8b2;
   stroke-width: 0.8;
+}
+
+.tf-seatick {
+  fill: none;
+  stroke: rgba(47, 127, 134, 0.35);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.tf-seatick-deep {
+  stroke: rgba(255, 255, 255, 0.16);
 }
 
 .tf-route {
@@ -588,6 +558,26 @@ button {
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.tf-route-glow {
+  fill: none;
+  stroke: #ff8a5c;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.3;
+}
+
+.tf-ring {
+  fill: none;
+  stroke: var(--leg-spain);
+  stroke-width: 1.2;
+}
+
+.tf-ring-gold {
+  stroke: var(--gold);
+  stroke-width: 0.6;
 }
 
 .tf-pin {
@@ -609,6 +599,16 @@ button {
   stroke-linejoin: round;
   font-size: 9.5px;
   text-transform: uppercase;
+}
+
+.tf-compass {
+  fill: var(--ink);
+  font-size: 30px;
+}
+
+.tf-watermark {
+  fill: var(--ink);
+  font-size: 620px;
 }
 
 .tf-count {
@@ -645,6 +645,13 @@ button {
   stroke-linecap: round;
 }
 
+.tf-wake {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
 .tf-boat {
   fill: var(--paper);
   stroke: var(--navy);
@@ -666,7 +673,7 @@ button {
 
 .tf-svg .tf-isle-name {
   fill: var(--paper);
-  stroke: var(--deep);
+  stroke: #0f2f3a;
   stroke-width: 1.6;
   paint-order: stroke;
   stroke-linejoin: round;
@@ -675,7 +682,7 @@ button {
 }
 
 .tf-panel-num {
-  fill: rgba(20, 34, 43, 0.55);
+  fill: rgba(20, 34, 43, 0.5);
   font-size: 190px;
 }
 
@@ -700,20 +707,20 @@ button {
   letter-spacing: 1px;
 }
 
-.tf-svg .tf-leg-islands ~ .tf-panel-name,
-.tf-svg .tf-leg-islands ~ .tf-panel-tally,
-.tf-svg .tf-leg-islands ~ .tf-panel-where {
+/* The gold panel is light, so its lettering is dark. */
+.tf-svg .tf-panel-islands ~ .tf-panel-name,
+.tf-svg .tf-panel-islands ~ .tf-panel-tally,
+.tf-svg .tf-panel-islands ~ .tf-panel-where {
   fill: var(--navy);
 }
 
 .tf-brand {
-  fill: var(--paper);
   font-size: 104px;
   letter-spacing: 6px;
 }
 
 .tf-cast {
-  fill: var(--gold);
+  fill: var(--paper);
   font-size: 36px;
   letter-spacing: 8px;
   white-space: pre;
