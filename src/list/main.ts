@@ -1,0 +1,351 @@
+/**
+ * The list: every place on the shared list for the 2027 trip, on a sketch map,
+ * with chapter and type filters and a shortlist that can be saved and shared.
+ */
+import '@fontsource/big-shoulders-display/latin-700';
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/instrument-sans/latin-400';
+import '@fontsource/instrument-sans/latin-600';
+import '@fontsource/newsreader/latin-400-italic';
+import '../styles/list.css';
+import { chapters, listKinds, tripList, type ChapterId, type ListKind, type ListPlace } from '../data/tripList.ts';
+import { ISLANDS, MAINLAND, pathOf, project, RIVERS } from '../france/geo.ts';
+import { button, h, s } from '../planner/dom.ts';
+import { boxAround, chapterFromHash, decodePicks, encodePicks, filterPlaces, FULL_BOX, LIST_STORAGE_KEY, parseStoredPicks, placeById, togglePick, type Box, type Filter } from './atlas.ts';
+import { ATLAS_CITIES, ATLAS_H, ATLAS_LABELS, ATLAS_W, BORDER, SOUTH_COAST, SOUTH_LAND } from './coast.ts';
+
+const root = document.getElementById('app')!;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width: 900px)');
+const home = new URL('../', location.href);
+const KIND_LABEL: Record<ListKind, string> = { eat: 'Eat', drink: 'Wine', town: 'Town', sight: 'Sight', stay: 'Stay' };
+const chapterOf = (id: ChapterId) => chapters.find((c) => c.id === id)!;
+
+// --- Shortlist ----------------------------------------------------------------------------------
+// A shortlist opened from a share link is shown, but not saved over your own until you change it.
+const shared = decodePicks(location.hash);
+let viewingShared = shared !== null;
+let picks: string[] = shared ?? [];
+if (!shared) {
+  try {
+    picks = parseStoredPicks(localStorage.getItem(LIST_STORAGE_KEY));
+  } catch {
+    // Storage is blocked: the shortlist lasts for this visit only.
+  }
+}
+
+function savePicks(): void {
+  if (viewingShared) {
+    viewingShared = false;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  try {
+    localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(picks));
+  } catch {
+    // Nothing to do: see above.
+  }
+}
+
+// --- State --------------------------------------------------------------------------------------
+const filter: Filter = { chapter: chapterFromHash(location.hash) ?? 'all', kind: 'all', picksOnly: shared !== null && shared.length > 0 };
+let selected: string | null = null;
+let shareLink = '';
+let confirmClear = false;
+
+// --- Page skeleton ------------------------------------------------------------------------------
+const svg = s('svg', { viewBox: `0 0 ${ATLAS_W} ${ATLAS_H.toFixed(0)}`, class: 'ls-map', role: 'group', 'aria-label': 'Sketch map of the trip, from La Rioja to Guernsey' });
+const mapCaption = h('p', { class: 'ls-map-caption' });
+const chapterTabs = h('div', { class: 'ls-chapters', attrs: { role: 'group', 'aria-label': 'Chapters' } });
+const kindChips = h('div', { class: 'ls-kinds', attrs: { role: 'group', 'aria-label': 'Type of place' } });
+const shortBar = h('div', { class: 'ls-short' });
+const cards = h('ul', { class: 'ls-cards' });
+const count = h('p', { class: 'ls-count' });
+const live = h('p', { class: 'ls-live', attrs: { role: 'status', 'aria-live': 'polite' } });
+
+root.append(
+  h(
+    'header',
+    { class: 'ls-hero' },
+    h('div', { class: 'ls-stripe' }),
+    h(
+      'div',
+      { class: 'ls-hero-in' },
+      h('p', { class: 'ls-eyebrow', text: 'Cobs on Tour · 2027' }),
+      h('h1', { text: 'The list' }),
+      h('p', { class: 'ls-sub', text: `${tripList.length} places from La Rioja to Guernsey, in ${chapters.length} chapters.` }),
+      h(
+        'nav',
+        { class: 'ls-nav', attrs: { 'aria-label': 'Other pages' } },
+        h('a', { text: 'Watch the film', attrs: { href: new URL('tour/', home).href } }),
+        h('a', { text: 'Plan Donostia', attrs: { href: new URL('planner/', home).href } }),
+        h('a', { text: 'Plan the France days', attrs: { href: new URL('france/', home).href } }),
+      ),
+    ),
+  ),
+  h(
+    'main',
+    { class: 'ls-main' },
+    h('aside', { class: 'ls-mapwrap', attrs: { 'aria-label': 'Map' } }, svg as unknown as Node, mapCaption),
+    h('div', { class: 'ls-side' }, chapterTabs, kindChips, shortBar, count, cards),
+  ),
+  h(
+    'footer',
+    { class: 'ls-foot' },
+    h('p', { text: 'Tips are the list’s own notes, written by friends. They have not been checked, and neither have opening times. Pins are approximate and the map is a sketch, not a chart.' }),
+  ),
+  live,
+);
+
+// --- Map ----------------------------------------------------------------------------------------
+interface Mark {
+  place: ListPlace;
+  x: number;
+  y: number;
+  g: SVGGElement;
+  dot: SVGCircleElement;
+  ring: SVGCircleElement;
+  label: SVGTextElement;
+}
+const marks = new Map<string, Mark>();
+const cityNames: Array<{ el: SVGTextElement; x: number; y: number }> = [];
+
+function buildMap(): void {
+  const north = pathOf(MAINLAND.slice(0, -1), false);
+  svg.append(
+    s('rect', { x: -300, y: -300, width: ATLAS_W + 600, height: ATLAS_H + 600, class: 'ls-sea' }),
+    // The France sketch stops at its east edge; the land carries on past it.
+    s('rect', { x: ATLAS_W - 0.5, y: project(0.4, 49.33).y, width: 300, height: ATLAS_H + 300, class: 'ls-land' }),
+    // Spain carries on past the atlas's west and south edges too.
+    s('rect', { x: -300, y: ATLAS_H - 0.5, width: ATLAS_W + 600, height: 300, class: 'ls-land' }),
+    s('rect', { x: -300, y: project(-5.3, 43.55).y, width: 300.5, height: ATLAS_H, class: 'ls-land' }),
+    s('path', { d: pathOf(MAINLAND, true), class: 'ls-land' }),
+    s('path', { d: pathOf(SOUTH_LAND, true), class: 'ls-land' }),
+    ...ISLANDS.map((i) => s('path', { d: pathOf(i.shape, true), class: 'ls-land ls-coast' })),
+    s('path', { d: north, class: 'ls-coast' }),
+    s('path', { d: pathOf(SOUTH_COAST, false), class: 'ls-coast' }),
+    ...RIVERS.map((r) => s('path', { d: pathOf(r, false), class: 'ls-river' })),
+    s('path', { d: pathOf(BORDER, false), class: 'ls-border' }),
+  );
+  for (const l of ATLAS_LABELS) {
+    const at = project(l.lon, l.lat);
+    const t = s('text', { x: at.x, y: at.y, class: `ls-label ls-label-${l.kind}`, 'text-anchor': 'middle' });
+    t.textContent = l.text;
+    svg.append(t);
+  }
+  const labels = s('g', {});
+  for (const c of ATLAS_CITIES) {
+    const at = project(c.lon, c.lat);
+    const el = s('text', { x: at.x, y: at.y, class: 'ls-city-name', 'text-anchor': 'middle' });
+    el.textContent = c.text;
+    labels.append(el);
+    cityNames.push({ el, x: at.x, y: at.y });
+  }
+  for (const place of tripList) {
+    if (place.lat === undefined || place.lon === undefined) continue;
+    const at = project(place.lon, place.lat);
+    const ring = s('circle', { cx: at.x, cy: at.y, r: 1, class: 'ls-ring' });
+    const dot = s('circle', { cx: at.x, cy: at.y, r: 1, class: `ls-dot is-${place.chapter}` });
+    const g = s('g', { class: 'ls-mark', tabindex: 0, role: 'button', 'aria-label': `${place.name}, ${place.near}` }, ring, dot);
+    g.addEventListener('click', () => select(place.id, 'map'));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select(place.id, 'map');
+      }
+    });
+    const label = s('text', { x: at.x, y: at.y, class: 'ls-pin-name' });
+    label.textContent = place.name;
+    svg.append(g);
+    labels.append(label);
+    marks.set(place.id, { place, x: at.x, y: at.y, g, dot, ring, label });
+  }
+  svg.append(labels);
+}
+
+let box: Box = { ...FULL_BOX };
+let zoomRun = 0;
+
+/** Dots and names keep the same size on screen whatever the zoom. */
+function sizeMarks(visible: ReadonlySet<string>): void {
+  const unit = Math.max(box.w / ATLAS_W, box.h / ATLAS_H) * ATLAS_W;
+  const r = unit * 0.011;
+  const zoomedIn = unit < 150;
+  svg.classList.toggle('is-zoomed', zoomedIn);
+  for (const c of cityNames) {
+    c.el.setAttribute('visibility', zoomedIn ? 'visible' : 'hidden');
+    c.el.setAttribute('font-size', (unit * 0.034).toFixed(3));
+    c.el.setAttribute('y', (c.y - r * 2.6).toFixed(2));
+  }
+  for (const m of marks.values()) {
+    const on = m.place.id === selected;
+    m.dot.setAttribute('r', (on ? r * 1.5 : r).toFixed(3));
+    m.ring.setAttribute('r', (r * 2.6).toFixed(3));
+    const named = on || (zoomedIn && m.place.kind === 'town' && visible.has(m.place.id));
+    m.label.setAttribute('visibility', named ? 'visible' : 'hidden');
+    m.label.setAttribute('font-size', (unit * (on ? 0.036 : 0.03)).toFixed(3));
+    m.label.setAttribute('x', (m.x + r * 2).toFixed(2));
+    m.label.setAttribute('y', (m.y + r * 0.9).toFixed(2));
+  }
+}
+
+function zoomTo(target: Box, visible: ReadonlySet<string>): void {
+  const from = { ...box };
+  const run = ++zoomRun;
+  const start = performance.now();
+  const step = (now: number): void => {
+    if (run !== zoomRun) return;
+    const t = reducedMotion ? 1 : Math.min(1, (now - start) / 700);
+    const e = 1 - (1 - t) ** 3;
+    box = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, w: from.w + (target.w - from.w) * e, h: from.h + (target.h - from.h) * e };
+    svg.setAttribute('viewBox', `${box.x.toFixed(2)} ${box.y.toFixed(2)} ${box.w.toFixed(2)} ${box.h.toFixed(2)}`);
+    sizeMarks(visible);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  if (reducedMotion) step(start);
+  else requestAnimationFrame(step);
+}
+
+// --- Actions ------------------------------------------------------------------------------------
+function say(text: string): void {
+  live.textContent = '';
+  window.setTimeout(() => (live.textContent = text), 30);
+}
+
+function select(id: string | null, from: 'map' | 'card'): void {
+  selected = selected === id ? null : id;
+  const place = selected ? placeById.get(selected) : undefined;
+  if (place && from === 'map' && !filterPlaces(filter, picks).includes(place)) {
+    // The pin is outside the current filters: open its chapter so its card can be shown.
+    filter.chapter = place.chapter;
+    filter.kind = 'all';
+    filter.picksOnly = false;
+  }
+  render();
+  if (!place) return;
+  say(`${place.name}, ${place.near}`);
+  const smooth: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
+  if (from === 'map') cards.querySelector(`[data-place="${place.id}"]`)?.scrollIntoView({ behavior: smooth, block: 'nearest' });
+  else if (narrow.matches) svg.scrollIntoView({ behavior: smooth, block: 'start' });
+}
+
+function toggle(place: ListPlace): void {
+  const had = picks.includes(place.id);
+  picks = togglePick(picks, place.id);
+  shareLink = '';
+  confirmClear = false;
+  savePicks();
+  say(had ? `${place.name} removed from your shortlist` : `${place.name} added to your shortlist`);
+  render();
+}
+
+function setChapter(id: ChapterId | 'all'): void {
+  filter.chapter = id;
+  selected = null;
+  if (!viewingShared) history.replaceState(null, '', id === 'all' ? location.pathname + location.search : `#chapter=${id}`);
+  render();
+}
+
+function copyShare(): void {
+  shareLink = `${location.origin}${location.pathname}${encodePicks(picks)}`;
+  // The clipboard can be refused: the link is also shown, ready to copy by hand.
+  void navigator.clipboard?.writeText(shareLink).catch(() => undefined);
+  say('Share link ready');
+  render();
+}
+
+// --- Render -------------------------------------------------------------------------------------
+function pill(label: string, pressed: boolean, onClick: () => void, cls: string, attrs: Record<string, string> = {}): HTMLButtonElement {
+  return button(label, onClick, cls, { 'aria-pressed': String(pressed), ...attrs });
+}
+
+function render(): void {
+  const shown = filterPlaces(filter, picks);
+  const visible = new Set(shown.map((p) => p.id));
+
+  chapterTabs.replaceChildren(
+    pill(`All · ${tripList.length}`, filter.chapter === 'all', () => setChapter('all'), 'ls-chapter is-all', { 'data-chapter': 'all' }),
+    ...chapters.map((c) => {
+      const n = tripList.filter((p) => p.chapter === c.id).length;
+      return h(
+        'button',
+        { class: `ls-chapter is-${c.id}`, attrs: { type: 'button', 'aria-pressed': String(filter.chapter === c.id), 'data-chapter': c.id }, on: { click: () => setChapter(c.id) } },
+        h('span', { class: 'ls-chapter-num', text: `${c.number} · ${n}` }),
+        h('span', { class: 'ls-chapter-name', text: c.name }),
+      );
+    }),
+  );
+
+  kindChips.replaceChildren(
+    pill('Everything', filter.kind === 'all', () => ((filter.kind = 'all'), render()), 'ls-kind'),
+    ...listKinds.map((k) => pill(k.label, filter.kind === k.id, () => ((filter.kind = k.id), render()), 'ls-kind', { 'data-kind': k.id })),
+  );
+
+  const shortParts: Array<HTMLElement | null> = [
+    viewingShared ? h('p', { class: 'ls-shared', text: 'You are looking at a shared shortlist. Change it and it becomes yours.' }) : null,
+    pill(`My shortlist · ${picks.length}`, filter.picksOnly, () => ((filter.picksOnly = !filter.picksOnly), (selected = null), render()), 'ls-btn is-heart'),
+    picks.length > 0 ? button('Copy share link', copyShare, 'ls-btn') : null,
+    picks.length > 0 && !confirmClear ? button('Clear shortlist', () => ((confirmClear = true), render()), 'ls-btn') : null,
+    confirmClear
+      ? button(
+          'Yes, clear it',
+          () => {
+            picks = [];
+            confirmClear = false;
+            shareLink = '';
+            filter.picksOnly = false;
+            savePicks();
+            say('Shortlist cleared');
+            render();
+          },
+          'ls-btn is-ink',
+        )
+      : null,
+    confirmClear ? button('Keep it', () => ((confirmClear = false), render()), 'ls-btn') : null,
+    shareLink ? h('input', { class: 'ls-link', attrs: { type: 'text', readonly: '', value: shareLink, 'aria-label': 'Share link' }, on: { focus: (e) => (e.target as HTMLInputElement).select() } }) : null,
+  ];
+  shortBar.replaceChildren(...shortParts.filter((p): p is HTMLElement => p !== null));
+
+  const where = filter.chapter === 'all' ? 'the whole trip' : chapterOf(filter.chapter).name;
+  count.textContent = shown.length === 0 ? (filter.picksOnly ? 'Nothing on your shortlist here yet. Tap a heart to add a place.' : 'Nothing matches those filters.') : `${shown.length} ${shown.length === 1 ? 'place' : 'places'} in ${where}`;
+
+  cards.replaceChildren(
+    ...shown.map((p) => {
+      const picked = picks.includes(p.id);
+      const onMap = marks.has(p.id);
+      return h(
+        'li',
+        { class: `ls-card is-${p.chapter}${p.id === selected ? ' is-selected' : ''}`, attrs: { 'data-place': p.id } },
+        h('div', { class: 'ls-card-top' }, h('span', { class: `ls-tag is-${p.kind}`, text: KIND_LABEL[p.kind] }), h('span', { class: 'ls-near', text: p.near })),
+        h('h3', { text: p.name }),
+        p.tip ? h('p', { class: 'ls-tip' }, h('span', { class: 'ls-tip-label', text: 'Tip from the list: ' }), p.tip) : null,
+        h(
+          'div',
+          { class: 'ls-card-actions' },
+          button(picked ? '♥ On shortlist' : '♡ Shortlist', () => toggle(p), picked ? 'ls-btn is-heart is-on' : 'ls-btn is-heart', { 'aria-pressed': String(picked), 'aria-label': picked ? `Remove ${p.name} from shortlist` : `Add ${p.name} to shortlist` }),
+          onMap ? button(p.id === selected ? 'Hide on map' : 'Show on map', () => select(p.id, 'card'), 'ls-btn', { 'aria-label': `${p.id === selected ? 'Hide' : 'Show'} ${p.name} on the map` }) : h('span', { class: 'ls-nomap', text: 'Not on the map' }),
+        ),
+      );
+    }),
+  );
+
+  for (const m of marks.values()) {
+    const cls = ['ls-mark'];
+    if (!visible.has(m.place.id)) cls.push('is-dim');
+    if (picks.includes(m.place.id)) cls.push('is-picked');
+    if (m.place.id === selected) cls.push('is-selected');
+    m.g.setAttribute('class', cls.join(' '));
+  }
+  const sel = selected ? placeById.get(selected) : undefined;
+  const target = sel ? boxAround([sel], 30) : filter.chapter === 'all' && filter.kind === 'all' && !filter.picksOnly ? FULL_BOX : boxAround(shown);
+  zoomTo(target, visible);
+  mapCaption.textContent = sel ? `${sel.name} · ${sel.near}` : `Showing ${where}. Tap a pin for its card.`;
+  document.body.dataset.shown = String(shown.length);
+}
+
+buildMap();
+render();
+addEventListener('hashchange', () => {
+  const id = chapterFromHash(location.hash);
+  if (id && id !== filter.chapter) setChapter(id);
+});
+document.body.dataset.ready = 'true';

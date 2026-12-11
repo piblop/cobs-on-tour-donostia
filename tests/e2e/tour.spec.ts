@@ -25,10 +25,11 @@ test('tour: the film plays and can be scrubbed, and each leg leads somewhere', a
   await expect(page.locator('body')).toHaveAttribute('data-film', 'ended');
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
 
-  // Three legs. Spain is first and shows the six food stops from the list.
+  // Three legs. Spain is first and shows the first ten of its places from the list.
   await expect(page.locator('.tr-legtab')).toHaveCount(3);
   await expect(page.locator('.tr-legtab[data-leg="spain"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.tr-listed .tr-chips li')).toHaveCount(6);
+  await expect(page.locator('.tr-listed .tr-chips li')).toHaveCount(11);
+  await expect(page.getByRole('link', { name: 'See them on the map' })).toHaveAttribute('href', new RegExp(`${SUBPATH}list/#chapter=basque-spain$`));
   await expect(page.getByRole('link', { name: 'Plan Donostia' })).toHaveAttribute('href', new RegExp(`${SUBPATH}planner/$`));
   await expect(page.getByRole('link', { name: 'Play the game' })).toHaveAttribute('href', new RegExp(`${SUBPATH}$`));
 

@@ -11,7 +11,7 @@ import '../styles/tour.css';
 import { LIST_PLACES, tourLegs, type LegId, type TourLeg } from '../data/tour.ts';
 import { button, h } from '../planner/dom.ts';
 import { buildFilm } from './film.ts';
-import { legById, legFromHash, tilesOf } from './legs.ts';
+import { legById, legFromHash, listedIn, tallyOf, tilesOf } from './legs.ts';
 import { clock, DURATION, sceneAt, SCENES } from './timeline.ts';
 
 const root = document.getElementById('app')!;
@@ -127,29 +127,31 @@ function renderLegs(): void {
   );
   const leg = legById(active)!;
   const tiles = tilesOf(leg);
+  const listed = listedIn(leg);
+  const FIRST = 10;
   legPane.className = `tr-leg is-${leg.id}`;
   const parts: Array<HTMLElement | null> = [
     h(
       'div',
       { class: 'tr-leg-head' },
-      h('p', { class: 'tr-eyebrow', text: `Leg ${leg.number} · ${leg.tally}` }),
+      h('p', { class: 'tr-eyebrow', text: `Leg ${leg.number} · ${tallyOf(leg)}` }),
       h('h3', { text: leg.where }),
       h('p', { class: 'tr-pitch', text: leg.pitch }),
       h(
         'div',
         { class: 'tr-actions' },
-        ...leg.links.map((l, i) => h('a', { class: i === 0 ? 'tr-btn is-ink' : 'tr-btn', text: l.label, attrs: { href: new URL(l.page, home).href } })),
+        ...leg.links.map((l, i) => h('a', { class: i === 0 ? 'tr-btn is-ink' : 'tr-btn', text: l.label, attrs: { href: new URL(l.page, home).href + (l.chapter ? `#chapter=${l.chapter}` : '') } })),
         button('Share this leg', () => shareLeg(leg), 'tr-btn'),
       ),
       copied ? h('input', { class: 'tr-link', attrs: { type: 'text', readonly: '', value: copied, 'aria-label': 'Share link' }, on: { focus: (e) => (e.target as HTMLInputElement).select() } }) : null,
     ),
-    leg.listed.length > 0
+    listed.length > 0
       ? h(
           'div',
           { class: 'tr-listed' },
           h('h4', { text: 'On the shared list' }),
-          h('ul', { class: 'tr-chips' }, ...leg.listed.map((n) => h('li', { text: n }))),
-          h('p', { class: 'tr-note', text: 'Names as they appear on the list. Check that each one is open before you go.' }),
+          h('ul', { class: 'tr-chips' }, ...listed.slice(0, FIRST).map((p) => h('li', { text: p.name })), listed.length > FIRST ? h('li', { class: 'is-more', text: `and ${listed.length - FIRST} more` }) : null),
+          h('p', { class: 'tr-note', text: 'Names as they appear on the list. Every one is on the map page, with the list’s tips. Check that each is open before you go.' }),
         )
       : null,
     h(
@@ -196,7 +198,7 @@ root.append(
       h(
         'p',
         { class: 'tr-transcript' },
-        `The film in words: a title card for 2027, then ${SCENES.length - 2} legs in order. Spain is Donostia and its pintxos bars. France is seven stops from Bordeaux to Mont Saint-Michel, drawn on a map. The Channel Islands are Jersey and Guernsey, reached by ferry. It ends on all three side by side.`,
+        `The film in words: a title card for 2027, then ${SCENES.length - 2} legs in order. Spain is Donostia and its pintxos bars. France is the route from Bordeaux to Mont Saint-Michel, drawn on a map. The Channel Islands are Jersey and Guernsey, reached by ferry. It ends on all three side by side.`,
       ),
     ),
     h('section', { class: 'tr-pick', id: 'legs', attrs: { 'aria-label': 'Pick your coast' } }, h('h2', { text: 'Pick your coast' }), legTabs, legPane),

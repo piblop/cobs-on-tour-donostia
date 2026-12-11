@@ -11,6 +11,7 @@ import { banter } from './banter.ts';
 import { placeKinds, plannerPlaces } from './planner.ts';
 import { franceStops, franceSuggestedDays, FRANCE_MAX_DAYS } from './france.ts';
 import { tourLegs } from './tour.ts';
+import { chapters, tripList } from './tripList.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -178,7 +179,7 @@ export function validateContent(): ContentIssue[] {
   // Advert page: every leg points at real content, and every France stop belongs to exactly one leg.
   checkUnique('tour', tourLegs.map((l) => l.id), issues);
   for (const l of tourLegs) {
-    if (!l.name.trim() || !l.where.trim() || !l.pitch.trim() || !l.tally.trim()) issues.push({ table: 'tour', id: l.id, message: 'a text field is empty' });
+    if (!l.name.trim() || !l.where.trim() || !l.pitch.trim()) issues.push({ table: 'tour', id: l.id, message: 'a text field is empty' });
     if (l.links.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nowhere to go next' });
     if (l.sights.length + l.stops.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nothing to show' });
     for (const id of l.sights) if (!locations.some((x) => x.id === id)) issues.push({ table: 'tour', id: l.id, message: `unknown location "${id}"` });
@@ -187,6 +188,21 @@ export function validateContent(): ContentIssue[] {
   const tourStops = tourLegs.flatMap((l) => l.stops);
   for (const st of franceStops) {
     if (tourStops.filter((id) => id === st.id).length !== 1) issues.push({ table: 'tour', id: st.id, message: 'each France stop should be in exactly one leg' });
+  }
+
+  // The shared list: every place sits in a chapter, every chapter in exactly one leg, and pins stay on the atlas.
+  checkUnique('tripList', tripList.map((p) => p.id), issues);
+  checkUnique('tripList', chapters.map((c) => c.id), issues);
+  for (const c of chapters) {
+    if (tourLegs.filter((l) => l.chapters.includes(c.id)).length !== 1) issues.push({ table: 'tripList', id: c.id, message: 'each chapter should be in exactly one leg' });
+    if (!tripList.some((p) => p.chapter === c.id)) issues.push({ table: 'tripList', id: c.id, message: 'chapter has no places' });
+  }
+  for (const p of tripList) {
+    if (!/^[a-z0-9-]+$/.test(p.id)) issues.push({ table: 'tripList', id: p.id, message: 'ids are lower-case letters, digits and hyphens (they travel in share links)' });
+    if (!p.name.trim() || !p.near.trim()) issues.push({ table: 'tripList', id: p.id, message: 'name or near is empty' });
+    if (!chapters.some((c) => c.id === p.chapter)) issues.push({ table: 'tripList', id: p.id, message: `unknown chapter "${p.chapter}"` });
+    if ((p.lat === undefined) !== (p.lon === undefined)) issues.push({ table: 'tripList', id: p.id, message: 'give both lat and lon, or neither' });
+    if (p.lat !== undefined && p.lon !== undefined && !(p.lat > 42.1 && p.lat < 50 && p.lon > -5.3 && p.lon < 0.4)) issues.push({ table: 'tripList', id: p.id, message: 'coordinates are off the atlas' });
   }
 
   return issues;

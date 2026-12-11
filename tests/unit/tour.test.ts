@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { franceStops } from '../../src/data/france.ts';
 import { LIST_PLACES, tourLegs } from '../../src/data/tour.ts';
-import { legFromHash, stopsOf, tilesOf } from '../../src/tour/legs.ts';
+import { tripList } from '../../src/data/tripList.ts';
+import { legFromHash, listedIn, stopsOf, tallyOf, tilesOf } from '../../src/tour/legs.ts';
 import { backOut, clock, DURATION, easeInOut, easeOut, lengthsOf, pointAlong, sceneAt, SCENES, span, WIPE, wipeAt } from '../../src/tour/timeline.ts';
 
 describe('tour legs', () => {
@@ -10,12 +11,11 @@ describe('tour legs', () => {
     expect(ids).toEqual(franceStops.map((st) => st.id));
   });
 
-  it('adds up to the shared list: six food stops plus eleven places in France and the islands', () => {
-    // Dinan is on the list as its historic centre, not as a town, so it is a stop here without a list entry of its own.
-    const food = tourLegs.flatMap((l) => l.listed).length;
-    const towns = franceStops.filter((st) => st.id !== 'dinan').length;
-    const sights = franceStops.flatMap((st) => st.pois).filter((p) => p.onList).length;
-    expect(food + towns + sights).toBe(LIST_PLACES);
+  it('shares out every place on the list between the three legs', () => {
+    const counts = tourLegs.map((l) => listedIn(l).length);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(LIST_PLACES);
+    expect(LIST_PLACES).toBe(tripList.length);
+    expect(tallyOf(tourLegs[2])).toBe('2 places');
   });
 
   it('gives every leg tiles with text', () => {

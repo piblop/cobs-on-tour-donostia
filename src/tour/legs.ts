@@ -2,6 +2,7 @@
 import { franceStops, type FranceStop } from '../data/france.ts';
 import { locations } from '../data/locations.ts';
 import { tourLegs, type LegId, type TourLeg } from '../data/tour.ts';
+import { tripList, type ListPlace } from '../data/tripList.ts';
 
 export interface Tile {
   id: string;
@@ -14,6 +15,17 @@ export interface Tile {
 
 export function stopsOf(leg: TourLeg): FranceStop[] {
   return leg.stops.flatMap((id) => franceStops.filter((st) => st.id === id));
+}
+
+/** Every place on the shared list that falls in this leg. */
+export function listedIn(leg: TourLeg): ListPlace[] {
+  return tripList.filter((p) => leg.chapters.includes(p.chapter));
+}
+
+/** What the film's last frame counts for this leg: "29 places". */
+export function tallyOf(leg: TourLeg): string {
+  const n = listedIn(leg).length;
+  return `${n} ${n === 1 ? 'place' : 'places'}`;
 }
 
 export function tilesOf(leg: TourLeg): Tile[] {

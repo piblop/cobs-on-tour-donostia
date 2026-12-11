@@ -12,7 +12,7 @@ import { crew } from '../data/crew.ts';
 import { LIST_PLACES, tourLegs } from '../data/tour.ts';
 import { ISLANDS, MAINLAND, MAP_H, MAP_W, pathOf, project, RIVERS } from '../france/geo.ts';
 import { s, seeded } from '../planner/dom.ts';
-import { legById, stopsOf } from './legs.ts';
+import { legById, listedIn, stopsOf, tallyOf } from './legs.ts';
 import { backOut, easeInOut, easeOut, lengthsOf, lerp, pointAlong, sceneAt, sceneStart, span, wipeAt, type Pt, type SceneId } from './timeline.ts';
 
 export const FILM_W = 1600;
@@ -221,9 +221,11 @@ export function buildFilm(): Film {
   const sKicker = mover(text(`${spain.number} · SPAIN · BASQUE COUNTRY`, 90, 130, 'tf-kicker tf-ink'));
   const sTitle = mover(lit('DONOSTIA', 84, 330, 'tf-title tf-ink', { textLength: 760, lengthAdjust: 'spacingAndGlyphs' }));
   const sSub = mover(text('SAN SEBASTIÁN', 92, 412, 'tf-sub tf-ink'));
-  const stampWords = ['PINTXOS', 'LA CONCHA', `${spain.listed.length} BARS ON THE LIST`];
+  const stampWords = ['PINTXOS', 'LA CONCHA', `${listedIn(spain).length} ON THE LIST`];
   const sStamps = stampWords.map((w) => mover(text(w, 0, 0, 'tf-stamp', w.length > 10 ? { 'text-anchor': 'middle', textLength: 800, lengthAdjust: 'spacingAndGlyphs' } : { 'text-anchor': 'middle' })));
-  const tickerLine = `${spain.listed.join('  ·  ')}  ·  `.toUpperCase();
+  // The ticker names the Donostia food stops: the first chapter's places to eat.
+  const tickerNames = listedIn(spain).filter((p) => p.kind === 'eat' && p.near === 'Donostia').map((p) => p.name);
+  const tickerLine = `${tickerNames.join('  ·  ')}  ·  `.toUpperCase();
   const sTickerText = mover(text(tickerLine + tickerLine, 0, 866, 'tf-ticker'));
   const sTicker = s('g', {}, s('rect', { x: 0, y: 812, width: FILM_W, height: 88, fill: NAVY }), s('rect', { x: 0, y: 806, width: FILM_W, height: 6, fill: goldPaint }), sTickerText);
   const gSpain = s('g', {}, sArt, sKicker, sTitle, sSub, ...sStamps, sTicker);
@@ -372,7 +374,7 @@ export function buildFilm(): Film {
       s('g', { transform: 'translate(392 150)', fill: '#fff', opacity: 0.26 }, ...(emblem[l.id] ?? [])),
       text(l.number, 40, 200, 'tf-panel-num'),
       ...names,
-      text(l.tally, 40, below + 70, 'tf-panel-tally'),
+      text(tallyOf(l), 40, below + 70, 'tf-panel-tally'),
       text(l.where, 40, below + 114, 'tf-panel-where'),
     );
   });

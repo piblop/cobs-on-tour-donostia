@@ -327,6 +327,12 @@ button {
   font-weight: 600;
 }
 
+.tr-chips li.is-more {
+  background: var(--paper);
+  font-weight: 400;
+  font-style: italic;
+}
+
 .tr-chips.is-small {
   gap: 0.3rem;
   margin-top: 0.5rem;
