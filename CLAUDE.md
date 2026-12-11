@@ -17,7 +17,7 @@ A cosy browser exploration game (Vite + TypeScript + three.js), published on Git
 - Engine (`src/engine`), world (`src/world`), crew (`src/crew`), UI (`src/ui`) and content (`src/data`) stay separate. UI text goes through `textContent` (see `src/ui/dom.ts`), never `innerHTML`.
 - Simulation runs at a fixed 60 Hz (`src/engine/loop.ts`); rendering interpolates. Gameplay input only acts in the `exploring` state.
 - Decorative randomness uses seeded streams (`src/engine/random.ts`) and never feeds progression or saves.
-- No runtime network requests, CDNs, analytics or secrets. Assets are procedural or original.
+- No runtime network requests, CDNs, analytics or secrets. Assets are procedural or original, except the credited, licensed highlight photographs (spec section 33), which are bundled and never hotlinked.
 - Keep the initial download under ~2 MB gzipped.
 - `src/data/` files are also run directly by Node (`npm run validate`, `npm run factcheck`): keep them free of enums, parameter properties and other non-erasable TypeScript, and import with explicit `.ts` extensions.
 

@@ -8,10 +8,14 @@ import '@fontsource/instrument-sans/latin-400';
 import '@fontsource/instrument-sans/latin-600';
 import '@fontsource/newsreader/latin-400-italic';
 import '../styles/list.css';
+import '../styles/spotlight.css';
+import { highlightByPlace, highlights } from '../data/highlights.ts';
 import { chapters, listKinds, tripList, type ChapterId, type ListKind, type ListPlace } from '../data/tripList.ts';
 import { ISLANDS, MAINLAND, pathOf, project, RIVERS } from '../france/geo.ts';
 import { button, h, s } from '../planner/dom.ts';
-import { boxAround, chapterFromHash, decodePicks, encodePicks, filterPlaces, FULL_BOX, LIST_STORAGE_KEY, parseStoredPicks, placeById, togglePick, type Box, type Filter } from './atlas.ts';
+import { boxAround, chapterFromHash, decodePicks, encodePicks, filterPlaces, FULL_BOX, LIST_STORAGE_KEY, parseStoredPicks, placeById, placeFromHash, starIds, togglePick, type Box, type Filter } from './atlas.ts';
+import { creditOf, thumbUrl } from './photos.ts';
+import { buildSpotlight } from './spotlight.ts';
 import { ATLAS_CITIES, ATLAS_H, ATLAS_LABELS, ATLAS_W, BORDER, SOUTH_COAST, SOUTH_LAND } from './coast.ts';
 
 const root = document.getElementById('app')!;
@@ -47,10 +51,11 @@ function savePicks(): void {
 }
 
 // --- State --------------------------------------------------------------------------------------
-const filter: Filter = { chapter: chapterFromHash(location.hash) ?? 'all', kind: 'all', picksOnly: shared !== null && shared.length > 0 };
-let selected: string | null = null;
+const filter: Filter = { chapter: chapterFromHash(location.hash) ?? 'all', kind: 'all', picksOnly: shared !== null && shared.length > 0, starsOnly: false };
+let selected: string | null = placeFromHash(location.hash);
 let shareLink = '';
 let confirmClear = false;
+let shownKey = '';
 
 // --- Page skeleton ------------------------------------------------------------------------------
 const svg = s('svg', { viewBox: `0 0 ${ATLAS_W} ${ATLAS_H.toFixed(0)}`, class: 'ls-map', role: 'group', 'aria-label': 'Sketch map of the trip, from La Rioja to Guernsey' });
@@ -82,9 +87,10 @@ root.append(
       ),
     ),
   ),
+  buildSpotlight({ reducedMotion, onOpen: openPlace }) ?? '',
   h(
     'main',
-    { class: 'ls-main' },
+    { class: 'ls-main', id: 'places' },
     h('aside', { class: 'ls-mapwrap', attrs: { 'aria-label': 'Map' } }, svg as unknown as Node, mapCaption),
     h('div', { class: 'ls-side' }, chapterTabs, kindChips, shortBar, count, cards),
   ),
@@ -92,6 +98,29 @@ root.append(
     'footer',
     { class: 'ls-foot' },
     h('p', { text: 'Tips are the list’s own notes, written by friends. They have not been checked, and neither have opening times. Pins are approximate and the map is a sketch, not a chart.' }),
+    highlights.length > 0
+      ? h(
+          'details',
+          { class: 'ls-credits' },
+          h('summary', { text: `Photo credits · ${highlights.length}` }),
+          h('p', { text: 'Photographs are from Wikimedia Commons, resized and cropped for this page, and kept under the licence named beside each one.' }),
+          h(
+            'ul',
+            {},
+            ...highlights.map((x) =>
+              h(
+                'li',
+                {},
+                `${placeById.get(x.place)?.name ?? x.place}: ${x.photo.shows}. `,
+                h('a', { text: `Photo by ${x.photo.author}`, attrs: { href: x.photo.source, rel: 'noopener noreferrer', target: '_blank' } }),
+                ', ',
+                x.photo.licenceUrl ? h('a', { text: x.photo.licence, attrs: { href: x.photo.licenceUrl, rel: 'noopener noreferrer', target: '_blank' } }) : x.photo.licence,
+                '.',
+              ),
+            ),
+          ),
+        )
+      : null,
   ),
   live,
 );
@@ -104,6 +133,7 @@ interface Mark {
   g: SVGGElement;
   dot: SVGCircleElement;
   ring: SVGCircleElement;
+  halo: SVGCircleElement | null;
   label: SVGTextElement;
 }
 const marks = new Map<string, Mark>();
@@ -145,7 +175,8 @@ function buildMap(): void {
     const at = project(place.lon, place.lat);
     const ring = s('circle', { cx: at.x, cy: at.y, r: 1, class: 'ls-ring' });
     const dot = s('circle', { cx: at.x, cy: at.y, r: 1, class: `ls-dot is-${place.chapter}` });
-    const g = s('g', { class: 'ls-mark', tabindex: 0, role: 'button', 'aria-label': `${place.name}, ${place.near}` }, ring, dot);
+    const halo = starIds.has(place.id) ? s('circle', { cx: at.x, cy: at.y, r: 1, class: 'ls-halo' }) : null;
+    const g = s('g', { class: 'ls-mark', tabindex: 0, role: 'button', 'aria-label': `${place.name}, ${place.near}${halo ? ', a highlight' : ''}` }, ring, ...(halo ? [halo] : []), dot);
     g.addEventListener('click', () => select(place.id, 'map'));
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -157,7 +188,7 @@ function buildMap(): void {
     label.textContent = place.name;
     svg.append(g);
     labels.append(label);
-    marks.set(place.id, { place, x: at.x, y: at.y, g, dot, ring, label });
+    marks.set(place.id, { place, x: at.x, y: at.y, g, dot, ring, halo, label });
   }
   svg.append(labels);
 }
@@ -180,6 +211,7 @@ function sizeMarks(visible: ReadonlySet<string>): void {
     const on = m.place.id === selected;
     m.dot.setAttribute('r', (on ? r * 1.5 : r).toFixed(3));
     m.ring.setAttribute('r', (r * 2.6).toFixed(3));
+    m.halo?.setAttribute('r', (r * 1.75).toFixed(3));
     const named = on || (zoomedIn && m.place.kind === 'town' && visible.has(m.place.id));
     m.label.setAttribute('visibility', named ? 'visible' : 'hidden');
     m.label.setAttribute('font-size', (unit * (on ? 0.036 : 0.03)).toFixed(3));
@@ -219,6 +251,7 @@ function select(id: string | null, from: 'map' | 'card'): void {
     filter.chapter = place.chapter;
     filter.kind = 'all';
     filter.picksOnly = false;
+    filter.starsOnly = false;
   }
   render();
   if (!place) return;
@@ -226,6 +259,14 @@ function select(id: string | null, from: 'map' | 'card'): void {
   const smooth: ScrollBehavior = reducedMotion ? 'auto' : 'smooth';
   if (from === 'map') cards.querySelector(`[data-place="${place.id}"]`)?.scrollIntoView({ behavior: smooth, block: 'nearest' });
   else if (narrow.matches) svg.scrollIntoView({ behavior: smooth, block: 'start' });
+}
+
+/** Open a place from the spotlight or a link: its chapter, its card and its pin. */
+function openPlace(id: string): void {
+  if (!placeById.has(id)) return;
+  selected = null;
+  select(id, 'map');
+  if (narrow.matches) svg.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
 function toggle(place: ListPlace): void {
@@ -275,10 +316,12 @@ function render(): void {
     }),
   );
 
-  kindChips.replaceChildren(
+  const kindParts: Array<HTMLElement | null> = [
     pill('Everything', filter.kind === 'all', () => ((filter.kind = 'all'), render()), 'ls-kind'),
     ...listKinds.map((k) => pill(k.label, filter.kind === k.id, () => ((filter.kind = k.id), render()), 'ls-kind', { 'data-kind': k.id })),
-  );
+    starIds.size > 0 ? pill(`★ Highlights · ${starIds.size}`, filter.starsOnly === true, () => ((filter.starsOnly = !filter.starsOnly), (selected = null), render()), 'ls-kind is-star', { 'data-kind': 'star' }) : null,
+  ];
+  kindChips.replaceChildren(...kindParts.filter((p): p is HTMLElement => p !== null));
 
   const shortParts: Array<HTMLElement | null> = [
     viewingShared ? h('p', { class: 'ls-shared', text: 'You are looking at a shared shortlist. Change it and it becomes yours.' }) : null,
@@ -308,13 +351,26 @@ function render(): void {
   const where = filter.chapter === 'all' ? 'the whole trip' : chapterOf(filter.chapter).name;
   count.textContent = shown.length === 0 ? (filter.picksOnly ? 'Nothing on your shortlist here yet. Tap a heart to add a place.' : 'Nothing matches those filters.') : `${shown.length} ${shown.length === 1 ? 'place' : 'places'} in ${where}`;
 
+  const key = shown.map((p) => p.id).join('.');
+  cards.classList.toggle('is-fresh', key !== shownKey);
+  shownKey = key;
   cards.replaceChildren(
     ...shown.map((p) => {
       const picked = picks.includes(p.id);
       const onMap = marks.has(p.id);
+      const star = highlightByPlace.get(p.id);
       return h(
         'li',
-        { class: `ls-card is-${p.chapter}${p.id === selected ? ' is-selected' : ''}`, attrs: { 'data-place': p.id } },
+        { class: `ls-card is-${p.chapter}${star ? ' is-star' : ''}${p.id === selected ? ' is-selected' : ''}`, attrs: { 'data-place': p.id } },
+        star
+          ? h(
+              'figure',
+              { class: 'ls-photo' },
+              h('img', { attrs: { src: thumbUrl(star), alt: star.photo.shows, loading: 'lazy', decoding: 'async', width: '360', height: '240' } }),
+              h('span', { class: 'ls-star', text: '★ Highlight' }),
+              h('figcaption', { text: creditOf(star) }),
+            )
+          : null,
         h('div', { class: 'ls-card-top' }, h('span', { class: `ls-tag is-${p.kind}`, text: KIND_LABEL[p.kind] }), h('span', { class: 'ls-near', text: p.near })),
         h('h3', { text: p.name }),
         p.tip ? h('p', { class: 'ls-tip' }, h('span', { class: 'ls-tip-label', text: 'Tip from the list: ' }), p.tip) : null,
@@ -336,7 +392,7 @@ function render(): void {
     m.g.setAttribute('class', cls.join(' '));
   }
   const sel = selected ? placeById.get(selected) : undefined;
-  const target = sel ? boxAround([sel], 30) : filter.chapter === 'all' && filter.kind === 'all' && !filter.picksOnly ? FULL_BOX : boxAround(shown);
+  const target = sel ? boxAround([sel], 30) : filter.chapter === 'all' && filter.kind === 'all' && !filter.picksOnly && !filter.starsOnly ? FULL_BOX : boxAround(shown);
   zoomTo(target, visible);
   mapCaption.textContent = sel ? `${sel.name} · ${sel.near}` : `Showing ${where}. Tap a pin for its card.`;
   document.body.dataset.shown = String(shown.length);
@@ -344,8 +400,12 @@ function render(): void {
 
 buildMap();
 render();
+// Opened from a "#place=" link: bring its card into view.
+if (selected) cards.querySelector(`[data-place="${selected}"]`)?.scrollIntoView({ block: 'nearest' });
 addEventListener('hashchange', () => {
   const id = chapterFromHash(location.hash);
   if (id && id !== filter.chapter) setChapter(id);
+  const place = placeFromHash(location.hash);
+  if (place) openPlace(place);
 });
 document.body.dataset.ready = 'true';

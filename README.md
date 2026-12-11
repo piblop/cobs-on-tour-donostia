@@ -25,7 +25,7 @@ A third page at `france/` plans a longer trip from Bordeaux to Guernsey. Its nin
 
 A fourth page at `tour/` advertises the whole 2027 trip: a 31-second film of the three legs (Spain, France, the Channel Islands) and a "pick your coast" guide that links into the game and both planners.
 
-A fifth page at `list/` shows every place on the shared list on a sketch map from La Rioja to Guernsey, with the list's tips, filters by chapter and type, and a shortlist you can save and share.
+A fifth page at `list/` shows every place on the shared list on a sketch map from La Rioja to Guernsey, with the list's tips, filters by chapter and type, and a shortlist you can save and share. Its highlights are shown with real photographs from Wikimedia Commons, bundled with the site and credited on the page (`src/data/highlights.ts`).
 
 - **Route** lists the stops in travelling order. Open one to read about it and press **+ Add** on its points of interest. Places that were on the original list are marked.
 - **My plan** starts from a suggested ten days that you can reorder, move between days, annotate, share by link, print or clear. Trips can be one to fourteen days.

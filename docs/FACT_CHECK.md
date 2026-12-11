@@ -7,7 +7,7 @@ Nothing in the game is verified until a human checks the claim and sets `needsRe
 
 **Verify current star counts before sharing.** (Applies to the tasting-menu restaurants once they are added.)
 
-Pending review: 84 of 84 claims.
+Pending review: 89 of 89 claims.
 
 | Table | ID | Shown as | Claim | Source |
 | --- | --- | --- | --- | --- |
@@ -95,3 +95,8 @@ Pending review: 84 of 84 claims.
 | france | `gue-candie` | Candie Gardens | Candie Gardens are Victorian public gardens above St Peter Port. | https://en.wikipedia.org/wiki/Candie_Gardens |
 | france | `gue-chapel` | The Little Chapel | The Little Chapel is a tiny chapel decorated with broken china, pebbles and shells. | https://en.wikipedia.org/wiki/Little_Chapel |
 | france | `gue-cobo` | Cobo Bay | Cobo Bay is a sandy beach on the west coast of the island. | https://en.wikipedia.org/wiki/Castel,_Guernsey |
+| highlights | `halles-biarritz` | Halles de Biarritz | Photograph: The market hall of Biarritz from the street. | https://commons.wikimedia.org/wiki/File:March%C3%A9_de_Biarritz.jpg |
+| highlights | `saint-emilion` | Saint-Émilion | Photograph: The main square and rooftops of Saint-Émilion, seen from above. | https://commons.wikimedia.org/wiki/File:Saint-Emilion_33_Place_2013.jpg |
+| highlights | `vieux-port` | La Rochelle Vieux Port | Photograph: The old harbour of La Rochelle and its towers in the morning. | https://commons.wikimedia.org/wiki/File:Port_et_tours_de_La_Rochelle_au_matin_(juin_2023).JPG |
+| highlights | `remparts-vannes` | Remparts de Vannes | Photograph: The town walls of Vannes above the rampart gardens in flower. | https://commons.wikimedia.org/wiki/File:Bretagne_les_remparts_de_Vannes.jpg |
+| highlights | `jersey` | Jersey | Photograph: Mont Orgueil castle above Gorey harbour at low tide, Jersey. | https://commons.wikimedia.org/wiki/File:Mont_Orgueil_and_Gorey.jpg |

@@ -1080,3 +1080,19 @@ A fifth page of the same site, at `list/`: every place on the shared list the 20
 - **Finding places.** Chapter buttons, a type filter and a "my shortlist" toggle work together. Choosing a pin opens its chapter and scrolls to its card; "Show on map" on a card does the reverse.
 - **Shortlist.** Hearts add places to a shortlist kept in `localStorage` under its own key and parsed as untrusted data. "Copy share link" encodes it in the URL hash (nothing is uploaded); a shortlist opened from a link is validated the same way, wins over the saved one, and is not saved until the viewer changes it. Clearing asks first. `#chapter=` links open on a chapter.
 - **Same rules as the game.** No inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 33. Highlights and photographs
+
+The best places on the list are picked out as highlights, each with one real photograph. They appear on the list page and the advert page.
+
+- **Content.** `src/data/highlights.ts` names each highlight by its place id, with one line for the spotlight and one photograph. Highlights are drawn from across the chapters as photographs are confirmed; the aim is at least one per chapter. A highlight must have a pin on the map.
+- **Photographs are real, licensed and bundled.** This is the one exception to "assets are procedural or original": photographs come from Wikimedia Commons under CC0, public domain, CC BY or CC BY-SA, as section 25 allows for appropriately licensed assets. Each is resized, cropped, stripped of metadata and stored under `src/assets/highlights/` (a spotlight copy at most 960 px wide and a 360 px copy for cards). Nothing is fetched from Commons, or anywhere else, at runtime.
+- **A photograph must match its place.** Before a photograph is added it is looked at, and checked against its Commons title and description, to confirm it shows the named place and not a namesake. `shows` records what is in the picture and is its text alternative. Pictures centred on an identifiable private person, especially a child, are not used. A place with no confirmed photograph is not a highlight.
+- **Credit.** Author and licence sit on every photograph, linking to its Commons page; a "Photo credits" list in the list page's footer names them all with licence links and says the pictures were resized and cropped. These links are plain links the visitor may follow; the page itself requests nothing from them.
+- **Spotlight (list page).** A slideshow above the map: the photograph with a slow camera move, the place's name, chapter and line, and "Find it on the map", which opens the place's chapter, card and pin. It advances every 6.5 seconds with a progress bar, and stops for a pointer over it, keyboard focus inside it, a hidden tab, or Pause. With reduced motion it does not advance or move by itself. Previous and next buttons, arrow keys and a strip of small pictures choose a highlight directly. Only the photograph on screen and the next one are loaded.
+- **On the list.** Highlight cards carry their photograph and a "Highlight" mark, pins get a gold halo, and a "Highlights" filter works with the chapter and type filters. Cards step in when the set of places changes. `#place=` links open on a place; the hash is untrusted and unknown ids are ignored.
+- **On the advert page.** Each leg shows "Best of this coast": its highlights as photographs that link to the place on the list page.
+- **Honesty.** What a photograph shows is a claim like any other: it is listed in `docs/FACT_CHECK.md` with its Commons page as source and `needsReview: true`.
+- **Weight.** Photographs load lazily and are not part of the initial download.

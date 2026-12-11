@@ -1,5 +1,6 @@
 /** Pure helpers for the list page: filtering, the shortlist, links and map boxes. */
 import { project } from '../france/geo.ts';
+import { highlights } from '../data/highlights.ts';
 import { chapters, tripList, type ChapterId, type ListKind, type ListPlace } from '../data/tripList.ts';
 import { ATLAS_H, ATLAS_W } from './coast.ts';
 
@@ -49,10 +50,21 @@ export interface Filter {
   chapter: ChapterId | 'all';
   kind: ListKind | 'all';
   picksOnly: boolean;
+  /** Only the places picked out as highlights. */
+  starsOnly?: boolean;
+}
+
+/** The places picked out as highlights, each with a photo. */
+export const starIds: ReadonlySet<string> = new Set(highlights.map((x) => x.place));
+
+/** The place in a "#place=..." link. Anything unknown is ignored. */
+export function placeFromHash(hash: string): string | null {
+  const m = /^#place=([a-z0-9-]{1,40})$/.exec(hash);
+  return m && placeById.has(m[1]!) ? m[1]! : null;
 }
 
 export function filterPlaces(f: Filter, picks: readonly string[]): ListPlace[] {
-  return tripList.filter((p) => (f.chapter === 'all' || p.chapter === f.chapter) && (f.kind === 'all' || p.kind === f.kind) && (!f.picksOnly || picks.includes(p.id)));
+  return tripList.filter((p) => (f.chapter === 'all' || p.chapter === f.chapter) && (f.kind === 'all' || p.kind === f.kind) && (!f.picksOnly || picks.includes(p.id)) && (!f.starsOnly || starIds.has(p.id)));
 }
 
 export interface Box {

@@ -406,6 +406,7 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 0.7rem;
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -529,5 +530,148 @@ button {
   .ls-card-actions,
   .ls-nav {
     display: none;
+  }
+}
+
+/* --- Highlights ------------------------------------------------------------ */
+.ls-kind.is-star[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.ls-halo {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  animation: ls-halo 2.8s ease-in-out infinite;
+}
+
+.ls-mark.is-dim .ls-halo {
+  animation: none;
+}
+
+@keyframes ls-halo {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.ls-card.is-star {
+  padding-top: 0;
+}
+
+.ls-photo {
+  position: relative;
+  margin: 0 -0.8rem 0.6rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+  background: var(--ink);
+}
+
+.ls-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.ls-card.is-star:hover .ls-photo img,
+.ls-card.is-star.is-selected .ls-photo img {
+  transform: scale(1.07);
+}
+
+.ls-photo figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  background: rgba(18, 26, 25, 0.62);
+  color: #fffaf0;
+  font-size: 0.66rem;
+}
+
+.ls-star {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Cards step in when the set of places changes, not when a heart is tapped. */
+.ls-cards.is-fresh .ls-card {
+  animation: ls-card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ls-cards.is-fresh .ls-card:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.ls-cards.is-fresh .ls-card:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.ls-cards.is-fresh .ls-card:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.ls-cards.is-fresh .ls-card:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.ls-cards.is-fresh .ls-card:nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+
+@keyframes ls-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ls-credits {
+  margin-top: 0.8rem;
+}
+
+.ls-credits summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ls-credits ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.ls-credits a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-halo,
+  .ls-cards.is-fresh .ls-card {
+    animation: none;
+  }
+
+  .ls-photo img {
+    transition: none;
   }
 }

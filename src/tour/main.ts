@@ -8,6 +8,9 @@ import '@fontsource/instrument-sans/latin-400';
 import '@fontsource/instrument-sans/latin-600';
 import '@fontsource/newsreader/latin-400-italic';
 import '../styles/tour.css';
+import { highlights } from '../data/highlights.ts';
+import { placeById } from '../list/atlas.ts';
+import { creditOf, thumbUrl } from '../list/photos.ts';
 import { LIST_PLACES, tourLegs, type LegId, type TourLeg } from '../data/tour.ts';
 import { button, h } from '../planner/dom.ts';
 import { buildFilm } from './film.ts';
@@ -129,6 +132,10 @@ function renderLegs(): void {
   const tiles = tilesOf(leg);
   const listed = listedIn(leg);
   const FIRST = 10;
+  const shots = highlights.filter((x) => {
+    const place = placeById.get(x.place);
+    return place !== undefined && leg.chapters.includes(place.chapter);
+  });
   legPane.className = `tr-leg is-${leg.id}`;
   const parts: Array<HTMLElement | null> = [
     h(
@@ -145,6 +152,32 @@ function renderLegs(): void {
       ),
       copied ? h('input', { class: 'tr-link', attrs: { type: 'text', readonly: '', value: copied, 'aria-label': 'Share link' }, on: { focus: (e) => (e.target as HTMLInputElement).select() } }) : null,
     ),
+    shots.length > 0
+      ? h(
+          'div',
+          { class: 'tr-shots' },
+          h('h4', { text: 'Best of this coast' }),
+          h(
+            'ul',
+            { class: 'tr-shotlist' },
+            ...shots.map((x) => {
+              const place = placeById.get(x.place)!;
+              return h(
+                'li',
+                {},
+                h(
+                  'a',
+                  { class: 'tr-shot', attrs: { href: `${new URL('list/', home).href}#place=${x.place}`, 'data-place': x.place } },
+                  h('img', { attrs: { src: thumbUrl(x), alt: x.photo.shows, loading: 'lazy', decoding: 'async', width: '360', height: '240' } }),
+                  h('span', { class: 'tr-shot-name', text: place.name }),
+                  h('span', { class: 'tr-shot-credit', text: creditOf(x) }),
+                ),
+              );
+            }),
+          ),
+          h('p', { class: 'tr-note', text: 'Real photographs from Wikimedia Commons, credited on each one. Tap one to find the place on the map.' }),
+        )
+      : null,
     listed.length > 0
       ? h(
           'div',

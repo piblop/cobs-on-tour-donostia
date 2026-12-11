@@ -12,6 +12,7 @@ import { placeKinds, plannerPlaces } from './planner.ts';
 import { franceStops, franceSuggestedDays, FRANCE_MAX_DAYS } from './france.ts';
 import { tourLegs } from './tour.ts';
 import { chapters, tripList } from './tripList.ts';
+import { highlights } from './highlights.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -205,6 +206,21 @@ export function validateContent(): ContentIssue[] {
     if (p.lat !== undefined && p.lon !== undefined && !(p.lat > 42.1 && p.lat < 50 && p.lon > -5.3 && p.lon < 0.4)) issues.push({ table: 'tripList', id: p.id, message: 'coordinates are off the atlas' });
   }
 
+  // Highlights: a real place on the map, and a photograph whose origin and licence are on record.
+  checkUnique('highlights', highlights.map((x) => x.place), issues);
+  if (new Set(highlights.map((x) => x.photo.file)).size !== highlights.length) issues.push({ table: 'highlights', id: 'photo', message: 'two highlights share a photo file' });
+  for (const x of highlights) {
+    const place = tripList.find((p) => p.id === x.place);
+    if (!place) issues.push({ table: 'highlights', id: x.place, message: 'not a place on the list' });
+    else if (place.lat === undefined) issues.push({ table: 'highlights', id: x.place, message: 'a highlight needs a pin on the map' });
+    if (!x.line.trim() || !x.photo.shows.trim() || !x.photo.author.trim()) issues.push({ table: 'highlights', id: x.place, message: 'line, shows or author is empty' });
+    if (!/^[a-z0-9-]+\.jpg$/.test(x.photo.file) || x.photo.file.endsWith('-s.jpg')) issues.push({ table: 'highlights', id: x.place, message: 'photo file should be a plain name.jpg' });
+    if (!x.photo.source.startsWith('https://commons.wikimedia.org/wiki/File:')) issues.push({ table: 'highlights', id: x.place, message: 'photo source should be its Wikimedia Commons page' });
+    if (!/^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)$/.test(x.photo.licence)) issues.push({ table: 'highlights', id: x.place, message: `licence "${x.photo.licence}" is not one this site can reuse` });
+    if (x.photo.licence.startsWith('CC BY') && !x.photo.licenceUrl.startsWith('https://creativecommons.org/licenses/')) issues.push({ table: 'highlights', id: x.place, message: 'a Creative Commons photo needs its licence link' });
+    checkFact('highlights', x.place, { text: x.photo.shows, source: x.photo.source, needsReview: x.needsReview }, issues);
+  }
+
   return issues;
 }
 
@@ -221,5 +237,6 @@ export function collectFacts(): Array<{ table: string; id: string; name: string;
       { table: 'france', id: st.id, name: st.name, fact: st.fact },
       ...st.pois.map((p) => ({ table: 'france', id: p.id, name: p.name, fact: p.fact })),
     ]),
+    ...highlights.map((x) => ({ table: 'highlights', id: x.place, name: tripList.find((p) => p.id === x.place)?.name ?? x.place, fact: { text: `Photograph: ${x.photo.shows}.`, source: x.photo.source, needsReview: x.needsReview } })),
   ];
 }
