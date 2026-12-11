@@ -40,7 +40,10 @@ const hl = (place: string, line: string, file: string, shows: string, author: st
 });
 
 export const highlights: Highlight[] = [
+  hl('igueldo-park', 'The hill at the end of the bay, with the old fairground on top. The list says: great views of San Sebastián.', 'igueldo-park.jpg', 'Monte Igueldo and Santa Clara island across La Concha bay, San Sebastián', 'Marco Almbauer', 'CC0', '', commons('Monte_Igueldo,_San_Sebastian.jpg')),
   hl('haro', 'Rioja wine country, with vineyards down in the valley. The list says: top wines.', 'haro.jpg', 'The Conchas de Haro gorge and vineyards, seen from the San Felices hermitage near Haro', 'Daniel563', 'CC BY-SA 4.0', BY_SA_4, commons('Conchas_de_Haro_y_Sierra_de_Tolo%C3%B1o.jpg')),
+  hl('comillas', 'A villa of brick and green tiles, covered in ceramic sunflowers.', 'comillas.jpg', 'The balcony front of El Capricho, a villa in Comillas', 'JnCrlsMG', 'CC BY-SA 4.0', BY_SA_4, commons('Capricho_de_Gaud%C3%AD_(Comillas-Cantabria)_-_Fachada_del_Balc%C3%B3n.jpg')),
+  hl('saint-jean-de-luz', 'The harbour lit up at night. The list says: picturesque and very Basque.', 'saint-jean-de-luz.jpg', 'The port of Saint-Jean-de-Luz at night', 'Diego Delso', 'CC BY-SA 4.0', BY_SA_4, commons('Puerto,_San_Juan_de_Luz,_Francia,_2023-01-05,_DD_01-03_HDR.jpg')),
   hl('halles-biarritz', 'The covered market in the middle of Biarritz. The list says: try the fresh food.', 'halles-biarritz.jpg', 'The market hall of Biarritz from the street', 'Tangopaso', 'Public domain', '', commons('March%C3%A9_de_Biarritz.jpg')),
   hl('miroir-deau', 'Place de la Bourse doubled in a sheet of water.', 'miroir-deau.jpg', 'Place de la Bourse in Bordeaux reflected in the Miroir d’eau', 'Javier Perez Montes', 'CC BY-SA 4.0', BY_SA_4, commons('Place_de_la_Bourse_et_le_miroir_d%27eau_-_Bordeaux_01.jpg')),
   hl('saint-emilion', 'A hill town of pale stone and tiled roofs, with a square made for a long lunch.', 'saint-emilion.jpg', 'The main square and rooftops of Saint-Émilion, seen from above', 'JLPC', 'CC BY-SA 3.0', BY_SA_3, commons('Saint-Emilion_33_Place_2013.jpg')),

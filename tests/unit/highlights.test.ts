@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { highlights } from '../../src/data/highlights.ts';
-import { tripList } from '../../src/data/tripList.ts';
+import { chapters, tripList } from '../../src/data/tripList.ts';
 import { filterPlaces, placeFromHash, starIds } from '../../src/list/atlas.ts';
 
 const dir = fileURLToPath(new URL('../../src/assets/highlights/', import.meta.url));
@@ -30,9 +30,9 @@ describe('highlights', () => {
     }
   });
 
-  it('picks highlights from several chapters', () => {
+  it('picks highlights from every chapter', () => {
     const covered = new Set(highlights.map((x) => tripList.find((p) => p.id === x.place)!.chapter));
-    expect(covered.size).toBeGreaterThanOrEqual(3);
+    expect([...covered].sort()).toEqual(chapters.map((c) => c.id).sort());
   });
 
   it('filters the list down to the highlights', () => {
