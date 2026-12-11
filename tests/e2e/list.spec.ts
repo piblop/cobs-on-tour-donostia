@@ -21,6 +21,17 @@ test('list: chapters, filters, map pins and a shortlist that survives a reload a
   await expect(page.locator('.ls-card h3')).toHaveText('Bodegas Muga');
   await page.getByRole('button', { name: 'Everything' }).click();
 
+  // Search narrows the cards, forgives accents, and resets cleanly.
+  await page.locator('.ls-chapter[data-chapter="all"]').click();
+  await page.getByLabel('Search the list').fill('saint emilion');
+  await expect(page.locator('.ls-card h3')).toHaveText(['Saint-Émilion']);
+  await page.getByLabel('Search the list').fill('zzzz');
+  await expect(page.locator('.ls-count')).toContainText('Nothing in the whole trip matches');
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(page.locator('.ls-card')).toHaveCount(tripList.length);
+  await expect(page.getByRole('button', { name: 'Reset filters' })).toBeHidden();
+  await page.locator('.ls-chapter[data-chapter="rioja"]').click();
+
   // Shortlist two places; one from a card, one after picking its pin on the map.
   await page.getByRole('button', { name: 'Add Haro to shortlist' }).click();
   await page.locator('.ls-chapter[data-chapter="all"]').click();

@@ -40,10 +40,13 @@ const hl = (place: string, line: string, file: string, shows: string, author: st
 });
 
 export const highlights: Highlight[] = [
+  hl('haro', 'Rioja wine country, with vineyards down in the valley. The list says: top wines.', 'haro.jpg', 'The Conchas de Haro gorge and vineyards, seen from the San Felices hermitage near Haro', 'Daniel563', 'CC BY-SA 4.0', BY_SA_4, commons('Conchas_de_Haro_y_Sierra_de_Tolo%C3%B1o.jpg')),
   hl('halles-biarritz', 'The covered market in the middle of Biarritz. The list says: try the fresh food.', 'halles-biarritz.jpg', 'The market hall of Biarritz from the street', 'Tangopaso', 'Public domain', '', commons('March%C3%A9_de_Biarritz.jpg')),
+  hl('miroir-deau', 'Place de la Bourse doubled in a sheet of water.', 'miroir-deau.jpg', 'Place de la Bourse in Bordeaux reflected in the Miroir d’eau', 'Javier Perez Montes', 'CC BY-SA 4.0', BY_SA_4, commons('Place_de_la_Bourse_et_le_miroir_d%27eau_-_Bordeaux_01.jpg')),
   hl('saint-emilion', 'A hill town of pale stone and tiled roofs, with a square made for a long lunch.', 'saint-emilion.jpg', 'The main square and rooftops of Saint-Émilion, seen from above', 'JLPC', 'CC BY-SA 3.0', BY_SA_3, commons('Saint-Emilion_33_Place_2013.jpg')),
   hl('vieux-port', 'Two medieval towers guard the way in to the old harbour.', 'vieux-port.jpg', 'The old harbour of La Rochelle and its towers in the morning', 'Florian Pépellin', 'CC BY-SA 4.0', BY_SA_4, commons('Port_et_tours_de_La_Rochelle_au_matin_(juin_2023).JPG')),
   hl('remparts-vannes', 'Town walls, towers and half-timbered houses above the flower gardens.', 'remparts-vannes.jpg', 'The town walls of Vannes above the rampart gardens in flower', 'Myrabella', 'CC BY-SA 3.0', BY_SA_3, commons('Bretagne_les_remparts_de_Vannes.jpg')),
+  hl('remparts-saint-malo', 'The walled city seen from the sands at low tide.', 'remparts-saint-malo.jpg', 'The walls and old town of Saint-Malo seen across the beach from the Grand Bé', 'Annick Bregain', 'CC BY-SA 4.0', BY_SA_4, commons('Saint-Malo_panoramique_depuis_le_Grand_B%C3%A9.jpg')),
   hl('jersey', 'Mont Orgueil castle on its rock, with Gorey harbour drying out below.', 'jersey.jpg', 'Mont Orgueil castle above Gorey harbour at low tide, Jersey', 'Daniel Kraft', 'CC BY-SA 3.0', BY_SA_3, commons('Mont_Orgueil_and_Gorey.jpg')),
 ];
 

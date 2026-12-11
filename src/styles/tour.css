@@ -251,21 +251,21 @@ button {
   margin-top: 1rem;
   padding: 1rem;
   border: 2px solid var(--ink);
-  border-left-width: 10px;
+  border-top-width: 10px;
   background: #fffaf0;
   box-shadow: var(--hard);
 }
 
 .tr-leg.is-spain {
-  border-left-color: var(--leg-spain);
+  border-top-color: var(--leg-spain);
 }
 
 .tr-leg.is-france {
-  border-left-color: var(--leg-france);
+  border-top-color: var(--leg-france);
 }
 
 .tr-leg.is-islands {
-  border-left-color: var(--leg-islands);
+  border-top-color: var(--leg-islands);
 }
 
 .tr-leg h3 {

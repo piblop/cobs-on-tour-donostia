@@ -51,7 +51,7 @@ function savePicks(): void {
 }
 
 // --- State --------------------------------------------------------------------------------------
-const filter: Filter = { chapter: chapterFromHash(location.hash) ?? 'all', kind: 'all', picksOnly: shared !== null && shared.length > 0, starsOnly: false };
+const filter: Filter = { chapter: chapterFromHash(location.hash) ?? 'all', kind: 'all', picksOnly: shared !== null && shared.length > 0, starsOnly: false, query: '' };
 let selected: string | null = placeFromHash(location.hash);
 let shareLink = '';
 let confirmClear = false;
@@ -64,10 +64,18 @@ const chapterTabs = h('div', { class: 'ls-chapters', attrs: { role: 'group', 'ar
 const kindChips = h('div', { class: 'ls-kinds', attrs: { role: 'group', 'aria-label': 'Type of place' } });
 const shortBar = h('div', { class: 'ls-short' });
 const cards = h('ul', { class: 'ls-cards' });
+const search = h('input', { class: 'ls-search-input', id: 'ls-search', attrs: { type: 'search', placeholder: 'Bar Nestor, Biarritz, cheese…', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60' } });
+const reset = button('Reset filters', resetFilters, 'ls-reset');
+search.addEventListener('input', () => {
+  filter.query = search.value;
+  selected = null;
+  render();
+});
 const count = h('p', { class: 'ls-count' });
 const live = h('p', { class: 'ls-live', attrs: { role: 'status', 'aria-live': 'polite' } });
 
 root.append(
+  h('a', { class: 'ls-skip', text: 'Skip to the places', attrs: { href: '#results' } }),
   h(
     'header',
     { class: 'ls-hero' },
@@ -91,8 +99,16 @@ root.append(
   h(
     'main',
     { class: 'ls-main', id: 'places' },
+    h(
+      'div',
+      { class: 'ls-filters' },
+      h('div', { class: 'ls-search' }, h('label', { text: 'Search the list', attrs: { for: 'ls-search' } }), search),
+      chapterTabs,
+      kindChips,
+      shortBar,
+    ),
     h('aside', { class: 'ls-mapwrap', attrs: { 'aria-label': 'Map' } }, svg as unknown as Node, mapCaption),
-    h('div', { class: 'ls-side' }, chapterTabs, kindChips, shortBar, count, cards),
+    h('section', { class: 'ls-results', id: 'results', attrs: { 'aria-label': 'Places', tabindex: '-1' } }, h('div', { class: 'ls-countbar' }, count, reset), cards),
   ),
   h(
     'footer',
@@ -252,6 +268,8 @@ function select(id: string | null, from: 'map' | 'card'): void {
     filter.kind = 'all';
     filter.picksOnly = false;
     filter.starsOnly = false;
+    filter.query = '';
+    search.value = '';
   }
   render();
   if (!place) return;
@@ -277,6 +295,16 @@ function toggle(place: ListPlace): void {
   savePicks();
   say(had ? `${place.name} removed from your shortlist` : `${place.name} added to your shortlist`);
   render();
+}
+
+function resetFilters(): void {
+  filter.kind = 'all';
+  filter.picksOnly = false;
+  filter.starsOnly = false;
+  filter.query = '';
+  search.value = '';
+  selected = null;
+  setChapter('all');
 }
 
 function setChapter(id: ChapterId | 'all'): void {
@@ -349,7 +377,17 @@ function render(): void {
   shortBar.replaceChildren(...shortParts.filter((p): p is HTMLElement => p !== null));
 
   const where = filter.chapter === 'all' ? 'the whole trip' : chapterOf(filter.chapter).name;
-  count.textContent = shown.length === 0 ? (filter.picksOnly ? 'Nothing on your shortlist here yet. Tap a heart to add a place.' : 'Nothing matches those filters.') : `${shown.length} ${shown.length === 1 ? 'place' : 'places'} in ${where}`;
+  const narrowed = filter.kind !== 'all' || filter.picksOnly || filter.starsOnly === true || (filter.query ?? '').trim() !== '';
+  const asked = (filter.query ?? '').trim();
+  count.textContent =
+    shown.length === 0
+      ? filter.picksOnly && !asked
+        ? 'Nothing on your shortlist here yet. Tap a heart to add a place.'
+        : asked
+          ? `Nothing in ${where} matches “${asked}”.`
+          : 'Nothing matches those filters.'
+      : `${shown.length} ${shown.length === 1 ? 'place' : 'places'} in ${where}${asked ? ` matching “${asked}”` : ''}`;
+  reset.hidden = !(narrowed || filter.chapter !== 'all');
 
   const key = shown.map((p) => p.id).join('.');
   cards.classList.toggle('is-fresh', key !== shownKey);
@@ -371,15 +409,19 @@ function render(): void {
               h('figcaption', { text: creditOf(star) }),
             )
           : null,
-        h('div', { class: 'ls-card-top' }, h('span', { class: `ls-tag is-${p.kind}`, text: KIND_LABEL[p.kind] }), h('span', { class: 'ls-near', text: p.near })),
-        h('h3', { text: p.name }),
-        p.tip ? h('p', { class: 'ls-tip' }, h('span', { class: 'ls-tip-label', text: 'Tip from the list: ' }), p.tip) : null,
         h(
           'div',
-          { class: 'ls-card-actions' },
-          button(picked ? '♥ On shortlist' : '♡ Shortlist', () => toggle(p), picked ? 'ls-btn is-heart is-on' : 'ls-btn is-heart', { 'aria-pressed': String(picked), 'aria-label': picked ? `Remove ${p.name} from shortlist` : `Add ${p.name} to shortlist` }),
-          onMap ? button(p.id === selected ? 'Hide on map' : 'Show on map', () => select(p.id, 'card'), 'ls-btn', { 'aria-label': `${p.id === selected ? 'Hide' : 'Show'} ${p.name} on the map` }) : h('span', { class: 'ls-nomap', text: 'Not on the map' }),
+          { class: 'ls-card-top' },
+          h('span', { class: `ls-chip-dot is-${p.chapter}`, attrs: { 'aria-hidden': 'true' } }),
+          h('span', { class: 'ls-tag', text: KIND_LABEL[p.kind] }),
+          h('span', { class: 'ls-near', text: p.near }),
+          button(picked ? '♥' : '♡', () => toggle(p), picked ? 'ls-heart is-on' : 'ls-heart', { 'aria-pressed': String(picked), 'aria-label': picked ? `Remove ${p.name} from shortlist` : `Add ${p.name} to shortlist`, title: picked ? 'On your shortlist' : 'Add to shortlist' }),
         ),
+        h('h3', { text: p.name }),
+        p.tip ? h('p', { class: 'ls-tip' }, h('span', { class: 'ls-tip-label', text: 'Tip from the list: ' }), p.tip) : null,
+        onMap
+          ? button(p.id === selected ? 'Hide on map' : 'Show on map', () => select(p.id, 'card'), 'ls-maplink', { 'aria-label': `${p.id === selected ? 'Hide' : 'Show'} ${p.name} on the map`, 'aria-pressed': String(p.id === selected) })
+          : h('span', { class: 'ls-nomap', text: 'Not on the map' }),
       );
     }),
   );

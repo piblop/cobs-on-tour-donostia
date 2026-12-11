@@ -52,6 +52,26 @@ export interface Filter {
   picksOnly: boolean;
   /** Only the places picked out as highlights. */
   starsOnly?: boolean;
+  /** Free text typed into the search box: matched against name, town and tip. */
+  query?: string;
+}
+
+/** Lower case, accents and punctuation dropped, so "saint emilion" finds "Saint-Émilion". */
+export function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Every word of the query must appear somewhere in the place's name, town or tip. */
+export function matchesQuery(p: ListPlace, query: string): boolean {
+  const words = fold(query).split(' ').filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = fold(`${p.name} ${p.near} ${p.tip ?? ''}`);
+  return words.every((w) => hay.includes(w));
 }
 
 /** The places picked out as highlights, each with a photo. */
@@ -64,7 +84,7 @@ export function placeFromHash(hash: string): string | null {
 }
 
 export function filterPlaces(f: Filter, picks: readonly string[]): ListPlace[] {
-  return tripList.filter((p) => (f.chapter === 'all' || p.chapter === f.chapter) && (f.kind === 'all' || p.kind === f.kind) && (!f.picksOnly || picks.includes(p.id)) && (!f.starsOnly || starIds.has(p.id)));
+  return tripList.filter((p) => (f.chapter === 'all' || p.chapter === f.chapter) && (f.kind === 'all' || p.kind === f.kind) && (!f.picksOnly || picks.includes(p.id)) && (!f.starsOnly || starIds.has(p.id)) && matchesQuery(p, f.query ?? ''));
 }
 
 export interface Box {

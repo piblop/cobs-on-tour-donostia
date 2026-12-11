@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chapters, tripList } from '../../src/data/tripList.ts';
-import { boxAround, chapterFromHash, cleanPicks, decodePicks, encodePicks, filterPlaces, FULL_BOX, parseStoredPicks, togglePick } from '../../src/list/atlas.ts';
+import { boxAround, chapterFromHash, fold, matchesQuery, placeById, cleanPicks, decodePicks, encodePicks, filterPlaces, FULL_BOX, parseStoredPicks, togglePick } from '../../src/list/atlas.ts';
 import { ATLAS_H, ATLAS_W } from '../../src/list/coast.ts';
 
 describe('the shared list', () => {
@@ -72,5 +72,25 @@ describe('map boxes', () => {
   it('falls back to the whole atlas when nothing has a pin', () => {
     expect(boxAround([])).toEqual(FULL_BOX);
     expect(boxAround(tripList.filter((p) => p.lat === undefined))).toEqual(FULL_BOX);
+  });
+});
+
+describe('search', () => {
+  it('ignores case, accents and punctuation', () => {
+    expect(fold('  Saint-Émilion ')).toBe('saint emilion');
+    expect(filterPlaces({ chapter: 'all', kind: 'all', picksOnly: false, query: 'saint emilion' }, []).map((p) => p.id)).toEqual(['saint-emilion']);
+    expect(filterPlaces({ chapter: 'all', kind: 'all', picksOnly: false, query: 'VINA' }, []).map((p) => p.id)).toEqual(['la-vina']);
+  });
+
+  it('looks in the town and the tip, and needs every word', () => {
+    expect(matchesQuery(placeById.get('antonio')!, 'tortilla donostia')).toBe(true);
+    expect(matchesQuery(placeById.get('antonio')!, 'tortilla bilbao')).toBe(false);
+    expect(matchesQuery(placeById.get('antonio')!, '   ')).toBe(true);
+  });
+
+  it('works together with the other filters', () => {
+    const found = filterPlaces({ chapter: 'rioja', kind: 'all', picksOnly: false, query: 'haro' }, []);
+    expect(found.map((p) => p.id)).toEqual(['haro', 'muga']);
+    expect(filterPlaces({ chapter: 'islands', kind: 'all', picksOnly: false, query: 'haro' }, [])).toEqual([]);
   });
 });
