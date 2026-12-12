@@ -10,7 +10,7 @@ export type LegId = 'spain' | 'france' | 'islands';
 export interface TourLink {
   label: string;
   /** Path from the site root, with no leading slash: '' is the game. */
-  page: '' | 'planner/' | 'france/' | 'list/';
+  page: 'play/' | 'planner/' | 'france/' | 'list/';
   /** Opens the list page on this chapter. */
   chapter?: ChapterId;
 }
@@ -45,7 +45,7 @@ export const tourLegs: TourLeg[] = [
     chapters: ['basque-spain', 'rioja'],
     links: [
       { label: 'See them on the map', page: 'list/', chapter: 'basque-spain' },
-      { label: 'Play the game', page: '' },
+      { label: 'Play the game', page: 'play/' },
       { label: 'Plan Donostia', page: 'planner/' },
     ],
   },

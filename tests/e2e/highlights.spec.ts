@@ -76,7 +76,7 @@ test('highlights: the slideshow moves by itself and can be paused', async ({ pag
 
 test('highlights: a photograph on the tour page opens its place on the list', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./tour/#leg=islands');
+  await page.goto('./#leg=islands');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   const shot = page.locator('.tr-shot[data-place="jersey"]');
   await expect(shot.locator('img')).toHaveAttribute('alt', highlights.find((x) => x.place === 'jersey')!.photo.shows);

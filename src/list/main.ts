@@ -106,7 +106,7 @@ root.append(
       h(
         'nav',
         { class: 'ls-nav', attrs: { 'aria-label': 'Other pages' } },
-        h('a', { text: 'Watch the film', attrs: { href: new URL('tour/', home).href } }),
+        h('a', { text: 'Watch the film', attrs: { href: home.href } }),
         h('a', { text: 'Plan Donostia', attrs: { href: new URL('planner/', home).href } }),
         h('a', { text: 'Plan the France days', attrs: { href: new URL('france/', home).href } }),
       ),

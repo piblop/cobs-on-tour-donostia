@@ -20,7 +20,8 @@ import { clock, DURATION, sceneAt, SCENES } from './timeline.ts';
 const root = document.getElementById('app')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** The site root, from this page at <base>/tour/. */
-const home = new URL('../', location.href);
+// The film is the site's landing page, so the other pages sit beside it.
+const home = new URL('./', location.href);
 
 // --- Film -----------------------------------------------------------------------------------
 const film = buildFilm();

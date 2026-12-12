@@ -3,29 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Cobs on Tour: Donostia. A cosy exploration game about four friends discovering San Sebastián." />
+    <meta name="description" content="Cobs on Tour 2027: a short film and a guide to the three legs of the trip. Donostia in Spain, the west coast of France, and the Channel Islands." />
     <meta name="color-scheme" content="light" />
-    <title>Cobs on Tour: Donostia</title>
+    <title>Cobs on Tour 2027: Spain, France and the Channel Islands</title>
     <link rel="icon" href="data:," />
   </head>
-  <body data-state="loading">
-    <div id="app">
-      <div id="stage"></div>
-      <div id="ui" aria-live="polite"></div>
-      <div id="loading" class="loading" role="status">
-        <div class="loading-card paper">
-          <p class="hand">Packing the suitcases…</p>
-          <div class="loading-bar" aria-hidden="true"><span id="loading-fill"></span></div>
-          <p id="loading-step" class="loading-step">Starting</p>
-        </div>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <div class="tr-fatal">
+        <h1>Cobs on Tour 2027</h1>
+        <p>This page needs JavaScript to run.</p>
       </div>
-      <noscript>
-        <div class="fatal paper">
-          <h1>Cobs on Tour: Donostia</h1>
-          <p>This game needs JavaScript to run.</p>
-        </div>
-      </noscript>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
+    </noscript>
+    <script type="module" src="/src/tour/main.ts"></script>
   </body>
 </html>

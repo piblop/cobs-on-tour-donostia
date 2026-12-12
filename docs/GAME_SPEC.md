@@ -1058,9 +1058,9 @@ A third page of the same site, at `france/`, for planning a real road trip. It s
 
 ---
 
-## 31. Advert page for the whole trip (companion page)
+## 31. Landing page: the advert film for the whole trip
 
-A fourth page of the same site, at `tour/`, that advertises the 2027 trip's three legs: Spain (Donostia), France (Bordeaux to Mont Saint-Michel) and the Channel Islands (Jersey and Guernsey). It keeps no save data.
+The site's landing page, at its root, advertises the 2027 trip's three legs: Spain (Donostia), France (Bordeaux to Mont Saint-Michel) and the Channel Islands (Jersey and Guernsey). It keeps no save data. The game itself is served at `play/`, and the film's "Play the game" link leads there.
 
 - **Content.** `src/data/tour.ts` names the three legs and points at existing content by id: sights from `src/data/locations.ts`, stops from `src/data/france.ts`, and the chapters of the shared list in `src/data/tripList.ts`. It states no facts of its own. Each leg shows the first ten of its listed places by name and links to the list page for the rest.
 - **Film.** About 31 seconds in five scenes: a 2027 title card, Donostia's bay with the listed bars on a ticker, the France route drawing itself stop by stop on the France page's sketch map, a ferry crossing to Jersey and Guernsey, and the three legs side by side with the four friends' first names (from `src/data/crew.ts`). Scenes are cut with striped wipes in each leg's colour. The look is a lit poster: gradients for sky, sea and light, scenery in layers that drift at different speeds, a vignette, and small seeded particles (stars, gulls, sparkles on the water, confetti) that are identical on every visit. Every frame is a pure function of time (`src/tour/timeline.ts`), drawn as one SVG through attributes only, so it can be paused, replayed and scrubbed with a slider. It has no sound. It starts by itself; with reduced motion it waits on its last frame as a poster until Play is pressed. A short transcript sits below it.

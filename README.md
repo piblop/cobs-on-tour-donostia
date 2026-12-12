@@ -4,6 +4,8 @@ A cosy, single-player browser exploration game about four friends (Paulo, Annett
 
 Built with Vite, TypeScript, three.js and GSAP. All art and audio are procedural or original. The game runs entirely in the browser: no backend, accounts, analytics or network requests.
 
+The site opens on the trip film (see below); the game is at `play/`.
+
 > **Status:** Milestones 1–4 (foundation; friends and atmosphere; one complete holiday day; city discoveries and food). See `docs/GAME_SPEC.md` for the full plan.
 
 ## Trip planner
@@ -23,7 +25,7 @@ The planner reads the same content tables as the game, so place notes are still 
 
 A third page at `france/` plans a longer trip from Bordeaux to Guernsey. Its nine stops come from a shared list of key destinations; points of interest were added for each one.
 
-A fourth page at `tour/` advertises the whole 2027 trip: a 31-second film of the three legs (Spain, France, the Channel Islands) and a "pick your coast" guide that links into the game and both planners.
+The landing page (the site's root) advertises the whole 2027 trip: a 31-second film of the three legs (Spain, France, the Channel Islands) and a "pick your coast" guide that links into the game and both planners.
 
 A fifth page at `list/` shows every place on the shared list on a sketch map from La Rioja to Guernsey, with the list's tips, filters by chapter and type, and a shortlist you can save and share. Its highlights are shown with real photographs from Wikimedia Commons, bundled with the site and credited on the page (`src/data/highlights.ts`).
 
