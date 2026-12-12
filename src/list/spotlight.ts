@@ -11,6 +11,8 @@ import { creditOf, photoUrl, thumbUrl } from './photos.ts';
 
 export const SLIDE_MS = 6500;
 const MOVES = 4;
+const WIPES = 4;
+const SWIPE_PX = 48;
 
 export interface SpotlightOptions {
   reducedMotion: boolean;
@@ -29,7 +31,7 @@ export function buildSpotlight(opts: SpotlightOptions): HTMLElement | null {
   const slides = highlights.filter((x) => placeById.has(x.place));
   if (slides.length === 0) return null;
 
-  const layers = [h('img', { class: 'sp-img', attrs: { alt: '', decoding: 'async' } }), h('img', { class: 'sp-img', attrs: { alt: '', decoding: 'async' } })];
+  const layers = [h('img', { class: 'sp-img', attrs: { alt: '', decoding: 'async', draggable: 'false' } }), h('img', { class: 'sp-img', attrs: { alt: '', decoding: 'async', draggable: 'false' } })];
   const text = h('div', { class: 'sp-text' });
   const credit = h('a', { class: 'sp-credit', attrs: { rel: 'noopener noreferrer', target: '_blank' } });
   const bar = h('div', { class: 'sp-bar', attrs: { 'aria-hidden': 'true' } });
@@ -103,9 +105,9 @@ export function buildSpotlight(opts: SpotlightOptions): HTMLElement | null {
     const back = layers[1 - front]!;
     const swap = (): void => {
       if (mine !== run) return;
-      layers[front]!.classList.remove('is-on');
       layers[front]!.alt = '';
-      back.className = `sp-img is-on is-move-${(i % MOVES) + 1}`;
+      layers[front]!.className = 'sp-img is-out';
+      back.className = `sp-img is-on is-move-${(i % MOVES) + 1} is-wipe-${(i % WIPES) + 1}`;
       back.alt = x.photo.shows;
       front = 1 - front;
       // The next photograph is fetched while this one is on screen.
@@ -120,7 +122,7 @@ export function buildSpotlight(opts: SpotlightOptions): HTMLElement | null {
 
     text.replaceChildren(
       h('p', { class: 'sp-eyebrow', text: eyebrowOf(x, i, slides.length) }),
-      h('h3', { class: 'sp-name', text: place.name }),
+      h('h3', { class: 'sp-name' }, ...place.name.split(' ').flatMap((word, n) => [n > 0 ? ' ' : null, h('span', { class: `sp-word is-n${Math.min(n, 5)}`, text: word })])),
       h('p', { class: 'sp-line', text: x.line }),
       h('div', { class: 'sp-actions' }, button('Find it on the map', () => opts.onOpen(x.place), 'sp-btn', { 'aria-label': `Find ${place.name} on the map` })),
     );
@@ -132,6 +134,7 @@ export function buildSpotlight(opts: SpotlightOptions): HTMLElement | null {
     });
     if (byHand) thumbs[i]!.scrollIntoView({ behavior: opts.reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
     el.dataset.place = x.place;
+    stage.dataset.chapter = place.chapter;
     schedule();
   }
 
@@ -144,6 +147,18 @@ export function buildSpotlight(opts: SpotlightOptions): HTMLElement | null {
   el.addEventListener('focusin', hold(true));
   el.addEventListener('focusout', hold(false));
   document.addEventListener('visibilitychange', schedule);
+  // A sideways swipe or drag turns the page.
+  let downX: number | null = null;
+  stage.addEventListener('pointerdown', (e) => {
+    downX = (e.target as HTMLElement).closest('button, a') ? null : e.clientX;
+  });
+  stage.addEventListener('pointerup', (e) => {
+    if (downX === null) return;
+    const dx = e.clientX - downX;
+    downX = null;
+    if (Math.abs(dx) >= SWIPE_PX) step(dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener('pointercancel', () => (downX = null));
   el.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);

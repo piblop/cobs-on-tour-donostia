@@ -171,10 +171,6 @@ button {
 }
 
 /* --- Map artwork ----------------------------------------------------------- */
-.ls-sea {
-  fill: var(--sea);
-}
-
 .ls-land {
   fill: var(--sand);
 }
@@ -629,42 +625,6 @@ button {
   text-transform: uppercase;
 }
 
-/* Cards step in when the set of places changes, not when a heart is tapped. */
-.ls-cards.is-fresh .ls-card {
-  animation: ls-card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.ls-cards.is-fresh .ls-card:nth-child(2) {
-  animation-delay: 0.04s;
-}
-
-.ls-cards.is-fresh .ls-card:nth-child(3) {
-  animation-delay: 0.08s;
-}
-
-.ls-cards.is-fresh .ls-card:nth-child(4) {
-  animation-delay: 0.12s;
-}
-
-.ls-cards.is-fresh .ls-card:nth-child(5) {
-  animation-delay: 0.16s;
-}
-
-.ls-cards.is-fresh .ls-card:nth-child(n + 6) {
-  animation-delay: 0.2s;
-}
-
-@keyframes ls-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .ls-credits {
   margin-top: 0.8rem;
 }
@@ -684,8 +644,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ls-halo,
-  .ls-cards.is-fresh .ls-card {
+  .ls-halo {
     animation: none;
   }
 
@@ -830,34 +789,6 @@ button,
   min-height: 44px;
 }
 
-.ls-chip-dot {
-  flex: 0 0 auto;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-}
-
-.ls-chip-dot.is-basque-spain {
-  background: var(--c-basque-spain);
-}
-
-.ls-chip-dot.is-rioja {
-  background: var(--c-rioja);
-}
-
-.ls-chip-dot.is-basque-france {
-  background: var(--c-basque-france);
-}
-
-.ls-chip-dot.is-atlantic {
-  background: var(--c-atlantic);
-}
-
-.ls-chip-dot.is-islands {
-  background: var(--c-islands);
-}
-
 .ls-near {
   min-width: 0;
   overflow: hidden;
@@ -951,6 +882,506 @@ button,
   .ls-heart,
   .ls-maplink,
   .sp {
+    display: none;
+  }
+}
+
+/* --- Colour: every chapter carries its own ---------------------------------- */
+.is-basque-spain,
+[data-chapter='basque-spain'] {
+  --c: var(--c-basque-spain);
+  --on-c: #fffaf0;
+}
+
+.is-rioja,
+[data-chapter='rioja'] {
+  --c: var(--c-rioja);
+  --on-c: #fffaf0;
+}
+
+.is-basque-france,
+[data-chapter='basque-france'] {
+  --c: var(--c-basque-france);
+  --on-c: #fffaf0;
+}
+
+.is-atlantic,
+[data-chapter='atlantic'] {
+  --c: var(--c-atlantic);
+  --on-c: #fffaf0;
+}
+
+.is-islands,
+[data-chapter='islands'] {
+  --c: var(--c-islands);
+  --on-c: var(--ink);
+}
+
+body {
+  background: linear-gradient(#fbe9d2, var(--paper) 520px) no-repeat var(--paper);
+}
+
+/* The header: sunset over the bay, drifting slowly. */
+.ls-hero {
+  position: relative;
+  overflow: hidden;
+  /* The dark veil on the left keeps the words readable wherever the colours have drifted to. */
+  background:
+    linear-gradient(90deg, rgba(40, 18, 32, 0.62) 0%, rgba(40, 18, 32, 0.42) 38%, rgba(40, 18, 32, 0) 72%),
+    radial-gradient(circle at 82% 118%, #ffd27a 0 9rem, rgba(255, 210, 122, 0.45) 9.1rem 13rem, rgba(255, 210, 122, 0) 20rem),
+    linear-gradient(115deg, #7d2f4a 0%, #c4513f 30%, #e9a23b 58%, #2f7f86 82%, #1d4f5a 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    220% 100%;
+  color: #fffaf0;
+  animation: ls-sky 26s ease-in-out infinite alternate;
+}
+
+@keyframes ls-sky {
+  from {
+    background-position:
+      0 0,
+      0 0,
+      0% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      0 0,
+      100% 0;
+  }
+}
+
+.ls-stripe {
+  height: 10px;
+  animation: ls-march 9s linear infinite;
+}
+
+@keyframes ls-march {
+  to {
+    background-position: 140px 0;
+  }
+}
+
+.ls-hero-in {
+  position: relative;
+  padding-top: 1.1rem;
+  padding-bottom: 1.2rem;
+}
+
+.ls-eyebrow {
+  color: #ffe6b0;
+}
+
+.ls-hero h1 {
+  font-size: clamp(2.8rem, 9vw, 5.2rem);
+  text-shadow: 0 3px 0 rgba(30, 42, 40, 0.35);
+}
+
+.ls-letter {
+  display: inline-block;
+  animation: ls-letter 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+.ls-letter.is-n1 {
+  animation-delay: 0.05s;
+}
+
+.ls-letter.is-n2 {
+  animation-delay: 0.1s;
+}
+
+.ls-letter.is-n3 {
+  animation-delay: 0.15s;
+}
+
+.ls-letter.is-n4 {
+  animation-delay: 0.2s;
+}
+
+.ls-letter.is-n5 {
+  animation-delay: 0.25s;
+}
+
+.ls-letter.is-n6 {
+  animation-delay: 0.3s;
+}
+
+.ls-letter.is-n7 {
+  animation-delay: 0.35s;
+}
+
+@keyframes ls-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ls-sub {
+  color: rgba(255, 250, 240, 0.92);
+}
+
+.ls-nav a {
+  border-color: #fffaf0;
+  background: rgba(255, 250, 240, 0.14);
+  color: #fffaf0;
+}
+
+.ls-nav a:hover {
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+/* Chapter tiles fill with their colour. */
+.ls-chapter:not(.is-all)[aria-pressed='true'] {
+  background: var(--c);
+  color: var(--on-c);
+}
+
+.ls-chapter:not(.is-all):not([aria-pressed='true']):hover {
+  background: color-mix(in srgb, var(--c) 14%, var(--card));
+}
+
+.ls-chapter:hover {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--c, var(--ink)) 60%, transparent);
+}
+
+.ls-search-input:focus-visible {
+  border-color: var(--c-atlantic);
+  box-shadow: 4px 4px 0 rgba(47, 127, 134, 0.35);
+}
+
+/* Cards: the tag wears the chapter's colour, and the card warms to it. */
+.ls-results {
+  container-type: inline-size;
+}
+
+.ls-cards {
+  align-items: stretch;
+  grid-auto-flow: dense;
+}
+
+.ls-card .ls-maplink,
+.ls-card .ls-nomap {
+  margin-top: auto;
+}
+
+/* A highlight takes the full row: photograph on one side, words on the other. */
+.ls-card.is-star {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 560px) {
+  .ls-card.is-star {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 1rem;
+    padding: 0 0.9rem 0 0;
+  }
+
+  .ls-card.is-star .ls-photo {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    margin: 0;
+    border-bottom: 0;
+    border-right: 2px solid var(--ink);
+  }
+
+  .ls-card.is-star .ls-photo img {
+    height: 100%;
+    min-height: 210px;
+    aspect-ratio: auto;
+  }
+
+  .ls-card.is-star > :not(.ls-photo) {
+    grid-column: 2;
+  }
+
+  .ls-card.is-star .ls-card-top {
+    margin-top: 0.6rem;
+  }
+
+  .ls-card.is-star h3 {
+    font-size: 1.9rem;
+  }
+
+  .ls-card.is-star .ls-maplink {
+    margin-bottom: 0.4rem;
+    align-self: end;
+    justify-self: start;
+  }
+}
+
+.ls-card {
+  transition:
+    box-shadow 0.18s ease-out,
+    transform 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+
+.ls-card .ls-tag {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--on-c);
+}
+
+.ls-card .ls-near {
+  color: color-mix(in srgb, var(--c) 72%, var(--ink));
+  font-weight: 600;
+}
+
+.ls-card:hover,
+.ls-card.is-hot {
+  background: color-mix(in srgb, var(--c) 9%, var(--card));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--c) 65%, transparent);
+  transform: translate(-2px, -2px);
+}
+
+.ls-card.is-selected {
+  background: color-mix(in srgb, var(--c) 13%, #fffdf7);
+  box-shadow: 5px 5px 0 var(--c);
+}
+
+.ls-card.is-wait {
+  opacity: 0;
+  transform: translateY(22px) scale(0.98);
+}
+
+.ls-card.is-wait.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+
+.ls-card.is-in.is-s1 {
+  transition-delay: 0.05s;
+}
+
+.ls-card.is-in.is-s2 {
+  transition-delay: 0.1s;
+}
+
+.ls-card.is-in.is-s3 {
+  transition-delay: 0.15s;
+}
+
+.ls-card.is-in:hover,
+.ls-card.is-in.is-hot {
+  transition-delay: 0s;
+  transform: translate(-2px, -2px);
+}
+
+.ls-maplink:hover,
+.ls-maplink[aria-pressed='true'] {
+  color: color-mix(in srgb, var(--c) 80%, var(--ink));
+}
+
+.ls-maplink::after {
+  display: inline-block;
+  transition: transform 0.18s ease-out;
+}
+
+.ls-maplink:hover::after {
+  transform: translateX(4px);
+}
+
+/* A heart bursts once, when it is given. */
+.ls-heart {
+  position: relative;
+}
+
+.ls-heart.is-on {
+  animation: none;
+}
+
+.ls-heart.is-pop {
+  animation: ls-heart-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.ls-heart.is-pop::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 3px solid var(--c-basque-spain);
+  border-radius: 50%;
+  animation: ls-burst 0.6s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes ls-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.ls-countbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+}
+
+.ls-lucky {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--c-islands), var(--gold));
+  font-weight: 600;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.ls-lucky::before {
+  content: '✦ ';
+}
+
+.ls-lucky:hover {
+  transform: translate(-1px, -1px) rotate(-1.5deg);
+  box-shadow: 3px 3px 0 rgba(30, 42, 40, 0.3);
+}
+
+.ls-lucky:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+/* Map: pins land south to north, glow under the pointer, and the chosen one beats. */
+.ls-map {
+  background: #9fd0cf;
+}
+
+.ls-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ls-pin-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+  transition: r 0.15s ease-out;
+}
+
+.ls-dot.is-w1 {
+  animation-delay: 0.08s;
+}
+
+.ls-dot.is-w2 {
+  animation-delay: 0.16s;
+}
+
+.ls-dot.is-w3 {
+  animation-delay: 0.24s;
+}
+
+.ls-dot.is-w4 {
+  animation-delay: 0.32s;
+}
+
+.ls-dot.is-w5 {
+  animation-delay: 0.4s;
+}
+
+.ls-dot.is-w6 {
+  animation-delay: 0.48s;
+}
+
+.ls-dot.is-w7 {
+  animation-delay: 0.56s;
+}
+
+.ls-dot.is-w8 {
+  animation-delay: 0.64s;
+}
+
+.ls-dot.is-w9 {
+  animation-delay: 0.72s;
+}
+
+@keyframes ls-pin-in {
+  from {
+    opacity: 0;
+    transform: scale(0) translateY(-300%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ls-mark.is-hot .ls-ring {
+  stroke: var(--ink);
+  fill: rgba(255, 250, 240, 0.7);
+}
+
+.ls-mark.is-hot .ls-dot {
+  stroke: var(--ink);
+}
+
+.ls-pulse {
+  fill: none;
+  stroke: var(--c, var(--ink));
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: ls-pulse 1.6s ease-out infinite;
+}
+
+@keyframes ls-pulse {
+  from {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-hero,
+  .ls-stripe,
+  .ls-letter,
+  .ls-dot,
+  .ls-heart.is-pop,
+  .ls-heart.is-pop::after {
+    animation: none;
+  }
+
+  .ls-pulse {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .ls-lucky,
+  .ls-maplink::after {
+    transition: none;
+  }
+}
+
+@media print {
+  .ls-card.is-wait {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ls-lucky {
     display: none;
   }
 }

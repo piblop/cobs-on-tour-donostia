@@ -34,6 +34,17 @@ test('highlights: a spotlight of real photographs that leads to the map, a filte
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.sp-name')).toHaveText(nameOf(first.place));
 
+  // The frame takes the chapter's colour, and a sideways drag turns the page.
+  await expect(page.locator('.sp-stage')).toHaveAttribute('data-chapter', tripList.find((p) => p.id === first.place)!.chapter);
+  const frame = (await page.locator('.sp-stage').boundingBox())!;
+  await page.mouse.move(frame.x + frame.width * 0.7, frame.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(frame.x + frame.width * 0.3, frame.y + 80, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.sp-name')).toHaveText(nameOf(second.place));
+  await page.getByRole('button', { name: 'Previous highlight' }).click();
+  await expect(page.locator('.sp-name')).toHaveText(nameOf(first.place));
+
   // From the spotlight to the place's card and pin.
   await page.locator('.sp-btn').click();
   await expect(page.locator('.ls-card.is-selected h3')).toHaveText(nameOf(first.place));

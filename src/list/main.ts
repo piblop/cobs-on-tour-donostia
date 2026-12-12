@@ -56,6 +56,22 @@ let selected: string | null = placeFromHash(location.hash);
 let shareLink = '';
 let confirmClear = false;
 let shownKey = '';
+let justPicked: string | null = null;
+
+// Cards step in as they scroll into view, once per set of places.
+const reveal = reducedMotion || !('IntersectionObserver' in window) ? null : new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    e.target.classList.add('is-in');
+    reveal?.unobserve(e.target);
+  }
+}, { rootMargin: '0px 0px -5% 0px' });
+
+/** A title as letters, so each can step in on its own. The text reads the same. */
+function lettersOf(text: string): Array<HTMLElement | string> {
+  let n = 0;
+  return [...text].map((ch) => (ch === ' ' ? ' ' : h('span', { class: `ls-letter is-n${n++ % 8}`, text: ch })));
+}
 
 // --- Page skeleton ------------------------------------------------------------------------------
 const svg = s('svg', { viewBox: `0 0 ${ATLAS_W} ${ATLAS_H.toFixed(0)}`, class: 'ls-map', role: 'group', 'aria-label': 'Sketch map of the trip, from La Rioja to Guernsey' });
@@ -66,6 +82,7 @@ const shortBar = h('div', { class: 'ls-short' });
 const cards = h('ul', { class: 'ls-cards' });
 const search = h('input', { class: 'ls-search-input', id: 'ls-search', attrs: { type: 'search', placeholder: 'Bar Nestor, Biarritz, cheese…', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60' } });
 const reset = button('Reset filters', resetFilters, 'ls-reset');
+const lucky = button('Surprise me', surprise, 'ls-lucky', { title: 'Open a place at random from the ones showing' });
 search.addEventListener('input', () => {
   filter.query = search.value;
   selected = null;
@@ -84,7 +101,7 @@ root.append(
       'div',
       { class: 'ls-hero-in' },
       h('p', { class: 'ls-eyebrow', text: 'Cobs on Tour · 2027' }),
-      h('h1', { text: 'The list' }),
+      h('h1', {}, ...lettersOf('The list')),
       h('p', { class: 'ls-sub', text: `${tripList.length} places from La Rioja to Guernsey, in ${chapters.length} chapters.` }),
       h(
         'nav',
@@ -108,7 +125,7 @@ root.append(
       shortBar,
     ),
     h('aside', { class: 'ls-mapwrap', attrs: { 'aria-label': 'Map' } }, svg as unknown as Node, mapCaption),
-    h('section', { class: 'ls-results', id: 'results', attrs: { 'aria-label': 'Places', tabindex: '-1' } }, h('div', { class: 'ls-countbar' }, count, reset), cards),
+    h('section', { class: 'ls-results', id: 'results', attrs: { 'aria-label': 'Places', tabindex: '-1' } }, h('div', { class: 'ls-countbar' }, count, h('div', { class: 'ls-countbar-actions' }, reset, lucky)), cards),
   ),
   h(
     'footer',
@@ -154,11 +171,33 @@ interface Mark {
 }
 const marks = new Map<string, Mark>();
 const cityNames: Array<{ el: SVGTextElement; x: number; y: number }> = [];
+/** One ring that beats around whichever pin is chosen. */
+const pulse = s('circle', { cx: 0, cy: 0, r: 1, class: 'ls-pulse', visibility: 'hidden' });
+/** The place under the pointer or keyboard focus, on the map or in the cards. */
+let hot: string | null = null;
+let lastVisible: ReadonlySet<string> = new Set();
+
+/** Hovering a pin lights its card, and the other way round. Nothing is filtered or scrolled. */
+function setHot(id: string | null): void {
+  if (hot === id) return;
+  for (const was of hot ? [hot] : []) {
+    marks.get(was)?.g.classList.remove('is-hot');
+    cards.querySelector(`[data-place="${was}"]`)?.classList.remove('is-hot');
+  }
+  hot = id;
+  if (id) {
+    marks.get(id)?.g.classList.add('is-hot');
+    cards.querySelector(`[data-place="${id}"]`)?.classList.add('is-hot');
+  }
+  sizeMarks(lastVisible);
+}
 
 function buildMap(): void {
   const north = pathOf(MAINLAND.slice(0, -1), false);
+  const sea = s('radialGradient', { id: 'ls-sea-g', cx: '38%', cy: '48%', r: '75%' }, s('stop', { offset: '0', 'stop-color': '#cdeae4' }), s('stop', { offset: '0.55', 'stop-color': '#9fd0cf' }), s('stop', { offset: '1', 'stop-color': '#6fb3bb' }));
   svg.append(
-    s('rect', { x: -300, y: -300, width: ATLAS_W + 600, height: ATLAS_H + 600, class: 'ls-sea' }),
+    s('defs', {}, sea),
+    s('rect', { x: -300, y: -300, width: ATLAS_W + 600, height: ATLAS_H + 600, fill: 'url(#ls-sea-g)' }),
     // The France sketch stops at its east edge; the land carries on past it.
     s('rect', { x: ATLAS_W - 0.5, y: project(0.4, 49.33).y, width: 300, height: ATLAS_H + 300, class: 'ls-land' }),
     // Spain carries on past the atlas's west and south edges too.
@@ -186,14 +225,22 @@ function buildMap(): void {
     labels.append(el);
     cityNames.push({ el, x: at.x, y: at.y });
   }
+  // Pins land in travelling order, south to north.
+  const pinned = tripList.filter((p) => p.lat !== undefined).sort((a, b) => a.lat! - b.lat!);
+  const wave = new Map(pinned.map((p, i) => [p.id, Math.floor((i / pinned.length) * 10)] as const));
+  svg.append(pulse);
   for (const place of tripList) {
     if (place.lat === undefined || place.lon === undefined) continue;
     const at = project(place.lon, place.lat);
     const ring = s('circle', { cx: at.x, cy: at.y, r: 1, class: 'ls-ring' });
-    const dot = s('circle', { cx: at.x, cy: at.y, r: 1, class: `ls-dot is-${place.chapter}` });
+    const dot = s('circle', { cx: at.x, cy: at.y, r: 1, class: `ls-dot is-${place.chapter} is-w${wave.get(place.id) ?? 0}` });
     const halo = starIds.has(place.id) ? s('circle', { cx: at.x, cy: at.y, r: 1, class: 'ls-halo' }) : null;
     const g = s('g', { class: 'ls-mark', tabindex: 0, role: 'button', 'aria-label': `${place.name}, ${place.near}${halo ? ', a highlight' : ''}` }, ring, ...(halo ? [halo] : []), dot);
     g.addEventListener('click', () => select(place.id, 'map'));
+    g.addEventListener('pointerenter', () => setHot(place.id));
+    g.addEventListener('pointerleave', () => setHot(null));
+    g.addEventListener('focus', () => setHot(place.id));
+    g.addEventListener('blur', () => setHot(null));
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -214,6 +261,7 @@ let zoomRun = 0;
 
 /** Dots and names keep the same size on screen whatever the zoom. */
 function sizeMarks(visible: ReadonlySet<string>): void {
+  lastVisible = visible;
   const unit = Math.max(box.w / ATLAS_W, box.h / ATLAS_H) * ATLAS_W;
   const r = unit * 0.011;
   const zoomedIn = unit < 150;
@@ -225,15 +273,24 @@ function sizeMarks(visible: ReadonlySet<string>): void {
   }
   for (const m of marks.values()) {
     const on = m.place.id === selected;
-    m.dot.setAttribute('r', (on ? r * 1.5 : r).toFixed(3));
+    const warm = m.place.id === hot;
+    m.dot.setAttribute('r', (on ? r * 1.5 : warm ? r * 1.35 : r).toFixed(3));
     m.ring.setAttribute('r', (r * 2.6).toFixed(3));
     m.halo?.setAttribute('r', (r * 1.75).toFixed(3));
-    const named = on || (zoomedIn && m.place.kind === 'town' && visible.has(m.place.id));
+    const named = on || warm || (zoomedIn && m.place.kind === 'town' && visible.has(m.place.id));
     m.label.setAttribute('visibility', named ? 'visible' : 'hidden');
     m.label.setAttribute('font-size', (unit * (on ? 0.036 : 0.03)).toFixed(3));
     m.label.setAttribute('x', (m.x + r * 2).toFixed(2));
     m.label.setAttribute('y', (m.y + r * 0.9).toFixed(2));
   }
+  const sel = selected ? marks.get(selected) : undefined;
+  if (sel) {
+    pulse.setAttribute('cx', String(sel.x));
+    pulse.setAttribute('cy', String(sel.y));
+    pulse.setAttribute('r', (r * 3.4).toFixed(3));
+    pulse.setAttribute('class', `ls-pulse is-${sel.place.chapter}`);
+  }
+  pulse.setAttribute('visibility', sel ? 'visible' : 'hidden');
 }
 
 function zoomTo(target: Box, visible: ReadonlySet<string>): void {
@@ -294,7 +351,16 @@ function toggle(place: ListPlace): void {
   confirmClear = false;
   savePicks();
   say(had ? `${place.name} removed from your shortlist` : `${place.name} added to your shortlist`);
+  justPicked = had ? null : place.id;
   render();
+  justPicked = null;
+}
+
+/** Open one of the places now showing, picked at random. */
+function surprise(): void {
+  const pool = filterPlaces(filter, picks).filter((p) => marks.has(p.id) && p.id !== selected);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pick) openPlace(pick.id);
 }
 
 function resetFilters(): void {
@@ -390,16 +456,18 @@ function render(): void {
   reset.hidden = !(narrowed || filter.chapter !== 'all');
 
   const key = shown.map((p) => p.id).join('.');
-  cards.classList.toggle('is-fresh', key !== shownKey);
+  const fresh = key !== shownKey && reveal !== null;
   shownKey = key;
+  reveal?.disconnect();
+  lucky.hidden = shown.filter((p) => marks.has(p.id)).length < 2;
   cards.replaceChildren(
-    ...shown.map((p) => {
+    ...shown.map((p, index) => {
       const picked = picks.includes(p.id);
       const onMap = marks.has(p.id);
       const star = highlightByPlace.get(p.id);
-      return h(
+      const card = h(
         'li',
-        { class: `ls-card is-${p.chapter}${star ? ' is-star' : ''}${p.id === selected ? ' is-selected' : ''}`, attrs: { 'data-place': p.id } },
+        { class: `ls-card is-${p.chapter}${star ? ' is-star' : ''}${p.id === selected ? ' is-selected' : ''}${p.id === hot ? ' is-hot' : ''}${fresh ? ` is-wait is-s${index % 4}` : ''}`, attrs: { 'data-place': p.id } },
         star
           ? h(
               'figure',
@@ -412,10 +480,9 @@ function render(): void {
         h(
           'div',
           { class: 'ls-card-top' },
-          h('span', { class: `ls-chip-dot is-${p.chapter}`, attrs: { 'aria-hidden': 'true' } }),
           h('span', { class: 'ls-tag', text: KIND_LABEL[p.kind] }),
           h('span', { class: 'ls-near', text: p.near }),
-          button(picked ? '♥' : '♡', () => toggle(p), picked ? 'ls-heart is-on' : 'ls-heart', { 'aria-pressed': String(picked), 'aria-label': picked ? `Remove ${p.name} from shortlist` : `Add ${p.name} to shortlist`, title: picked ? 'On your shortlist' : 'Add to shortlist' }),
+          button(picked ? '♥' : '♡', () => toggle(p), picked ? `ls-heart is-on${p.id === justPicked ? ' is-pop' : ''}` : 'ls-heart', { 'aria-pressed': String(picked), 'aria-label': picked ? `Remove ${p.name} from shortlist` : `Add ${p.name} to shortlist`, title: picked ? 'On your shortlist' : 'Add to shortlist' }),
         ),
         h('h3', { text: p.name }),
         p.tip ? h('p', { class: 'ls-tip' }, h('span', { class: 'ls-tip-label', text: 'Tip from the list: ' }), p.tip) : null,
@@ -423,6 +490,12 @@ function render(): void {
           ? button(p.id === selected ? 'Hide on map' : 'Show on map', () => select(p.id, 'card'), 'ls-maplink', { 'aria-label': `${p.id === selected ? 'Hide' : 'Show'} ${p.name} on the map`, 'aria-pressed': String(p.id === selected) })
           : h('span', { class: 'ls-nomap', text: 'Not on the map' }),
       );
+      if (onMap) {
+        card.addEventListener('pointerenter', () => setHot(p.id));
+        card.addEventListener('pointerleave', () => setHot(null));
+      }
+      if (fresh) reveal?.observe(card);
+      return card;
     }),
   );
 
@@ -431,6 +504,7 @@ function render(): void {
     if (!visible.has(m.place.id)) cls.push('is-dim');
     if (picks.includes(m.place.id)) cls.push('is-picked');
     if (m.place.id === selected) cls.push('is-selected');
+    if (m.place.id === hot) cls.push('is-hot');
     m.g.setAttribute('class', cls.join(' '));
   }
   const sel = selected ? placeById.get(selected) : undefined;
@@ -449,5 +523,12 @@ addEventListener('hashchange', () => {
   if (id && id !== filter.chapter) setChapter(id);
   const place = placeFromHash(location.hash);
   if (place) openPlace(place);
+});
+// "/" jumps to the search box, as on most lists.
+addEventListener('keydown', (e) => {
+  const el = e.target as HTMLElement | null;
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || el?.closest('input, textarea, select')) return;
+  e.preventDefault();
+  search.focus();
 });
 document.body.dataset.ready = 'true';

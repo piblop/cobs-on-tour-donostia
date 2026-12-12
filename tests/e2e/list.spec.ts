@@ -32,6 +32,22 @@ test('list: chapters, filters, map pins and a shortlist that survives a reload a
   await expect(page.getByRole('button', { name: 'Reset filters' })).toBeHidden();
   await page.locator('.ls-chapter[data-chapter="rioja"]').click();
 
+  // A card under the pointer lights its pin and names it; "/" goes to the search box.
+  await page.locator('.ls-card[data-place="haro"]').hover();
+  await expect(page.locator('.ls-mark.is-hot')).toHaveAttribute('aria-label', /^Haro/);
+  await expect(page.locator('.ls-mark.is-hot')).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  await expect(page.locator('.ls-mark.is-hot')).toHaveCount(0);
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Search the list')).toBeFocused();
+
+  // "Surprise me" opens one of the places showing.
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  await expect(page.locator('.ls-card.is-selected')).toHaveCount(1);
+  await expect(page.locator('.ls-card.is-selected')).toHaveClass(/is-rioja/);
+  await page.locator('.ls-card.is-selected .ls-maplink').click();
+  await expect(page.locator('.ls-card.is-selected')).toHaveCount(0);
+
   // Shortlist two places; one from a card, one after picking its pin on the map.
   await page.getByRole('button', { name: 'Add Haro to shortlist' }).click();
   await page.locator('.ls-chapter[data-chapter="all"]').click();
