@@ -64,12 +64,15 @@ export default defineConfig({
     sourcemap: false,
     target: 'es2022',
     chunkSizeWarningLimit: 1200,
-    // Two pages: the game at the root and the trip planner under /planner/.
+    // Five pages: the film for the whole trip at the root, the game, the two planners and the list of places.
     rollupOptions: {
       input: {
+        // The film is the landing page; the game lives at play/.
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        play: fileURLToPath(new URL('./play/index.html', import.meta.url)),
         planner: fileURLToPath(new URL('./planner/index.html', import.meta.url)),
         france: fileURLToPath(new URL('./france/index.html', import.meta.url)),
+        list: fileURLToPath(new URL('./list/index.html', import.meta.url)),
       },
     },
   },

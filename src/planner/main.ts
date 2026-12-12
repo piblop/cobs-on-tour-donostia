@@ -161,7 +161,7 @@ async function boot(): Promise<void> {
     'header',
     { class: 'hero' },
     h('div', { class: 'stripe', attrs: { 'aria-hidden': 'true' } }),
-    h('div', { class: 'hero-row' }, h('h1', { text: 'Donostia Planner' }), h('a', { class: 'hero-game', text: 'The game', attrs: { href: import.meta.env.BASE_URL } })),
+    h('div', { class: 'hero-row' }, h('h1', { text: 'Donostia Planner' }), h('a', { class: 'hero-game', text: 'The game', attrs: { href: `${import.meta.env.BASE_URL}play/` } })),
     tabs,
   );
 

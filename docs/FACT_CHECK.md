@@ -7,7 +7,7 @@ Nothing in the game is verified until a human checks the claim and sets `needsRe
 
 **Verify current star counts before sharing.** (Applies to the tasting-menu restaurants once they are added.)
 
-Pending review: 84 of 84 claims.
+Pending review: 100 of 100 claims.
 
 | Table | ID | Shown as | Claim | Source |
 | --- | --- | --- | --- | --- |
@@ -95,3 +95,19 @@ Pending review: 84 of 84 claims.
 | france | `gue-candie` | Candie Gardens | Candie Gardens are Victorian public gardens above St Peter Port. | https://en.wikipedia.org/wiki/Candie_Gardens |
 | france | `gue-chapel` | The Little Chapel | The Little Chapel is a tiny chapel decorated with broken china, pebbles and shells. | https://en.wikipedia.org/wiki/Little_Chapel |
 | france | `gue-cobo` | Cobo Bay | Cobo Bay is a sandy beach on the west coast of the island. | https://en.wikipedia.org/wiki/Castel,_Guernsey |
+| highlights | `igueldo-park` | Parque de Atracciones Monte Igueldo | Photograph: Monte Igueldo and Santa Clara island across La Concha bay, San Sebastián. | https://commons.wikimedia.org/wiki/File:Monte_Igueldo,_San_Sebastian.jpg |
+| highlights | `bermeo` | Bermeo | Photograph: The harbour front of Bermeo. | https://commons.wikimedia.org/wiki/File:Bermeo_-_Puerto_01.jpg |
+| highlights | `haro` | Haro | Photograph: The Conchas de Haro gorge and vineyards, seen from the San Felices hermitage near Haro. | https://commons.wikimedia.org/wiki/File:Conchas_de_Haro_y_Sierra_de_Tolo%C3%B1o.jpg |
+| highlights | `comillas` | Comillas | Photograph: The balcony front of El Capricho, a villa in Comillas. | https://commons.wikimedia.org/wiki/File:Capricho_de_Gaud%C3%AD_(Comillas-Cantabria)_-_Fachada_del_Balc%C3%B3n.jpg |
+| highlights | `saint-jean-de-luz` | Saint-Jean-de-Luz | Photograph: The port of Saint-Jean-de-Luz at night. | https://commons.wikimedia.org/wiki/File:Puerto,_San_Juan_de_Luz,_Francia,_2023-01-05,_DD_01-03_HDR.jpg |
+| highlights | `halles-biarritz` | Halles de Biarritz | Photograph: The market hall of Biarritz from the street. | https://commons.wikimedia.org/wiki/File:March%C3%A9_de_Biarritz.jpg |
+| highlights | `petit-bayonne` | Little Bayonne | Photograph: The river Nive in Bayonne with the quays of Grand and Petit Bayonne. | https://commons.wikimedia.org/wiki/File:Bayonne-La_Nive,_vue_du_pont_du_G%C3%A9nie-20101126.jpg |
+| highlights | `dune-pilat` | Dune of Pilat | Photograph: The crest of the Dune of Pilat, with forest on one side and the sea on the other. | https://commons.wikimedia.org/wiki/File:Sommet_de_la_Dune_du_Pilat.jpg |
+| highlights | `miroir-deau` | Miroir d’eau | Photograph: Place de la Bourse in Bordeaux reflected in the Miroir d’eau. | https://commons.wikimedia.org/wiki/File:Place_de_la_Bourse_et_le_miroir_d%27eau_-_Bordeaux_01.jpg |
+| highlights | `saint-emilion` | Saint-Émilion | Photograph: The main square and rooftops of Saint-Émilion, seen from above. | https://commons.wikimedia.org/wiki/File:Saint-Emilion_33_Place_2013.jpg |
+| highlights | `vieux-port` | La Rochelle Vieux Port | Photograph: The old harbour of La Rochelle and its towers in the morning. | https://commons.wikimedia.org/wiki/File:Port_et_tours_de_La_Rochelle_au_matin_(juin_2023).JPG |
+| highlights | `remparts-vannes` | Remparts de Vannes | Photograph: The town walls of Vannes above the rampart gardens in flower. | https://commons.wikimedia.org/wiki/File:Bretagne_les_remparts_de_Vannes.jpg |
+| highlights | `remparts-saint-malo` | Les Remparts de Saint-Malo | Photograph: The walls and old town of Saint-Malo seen across the beach from the Grand Bé. | https://commons.wikimedia.org/wiki/File:Saint-Malo_panoramique_depuis_le_Grand_B%C3%A9.jpg |
+| highlights | `mont-saint-michel` | Mont Saint-Michel | Photograph: Mont Saint-Michel surrounded by water at sunset. | https://commons.wikimedia.org/wiki/File:Mont_Saint_Michel_at_sunset,_April_2025.jpg |
+| highlights | `jersey` | Jersey | Photograph: Mont Orgueil castle above Gorey harbour at low tide, Jersey. | https://commons.wikimedia.org/wiki/File:Mont_Orgueil_and_Gorey.jpg |
+| highlights | `guernsey` | Guernsey | Photograph: An old photograph of the harbour at St Peter Port, Guernsey, from the Rijksmuseum collection. | https://commons.wikimedia.org/wiki/File:De_haven_van_St._Peter_Port,_Guernsey_St._Peter%27s_Port_(titel_op_object),_RP-F-F80285.jpg |

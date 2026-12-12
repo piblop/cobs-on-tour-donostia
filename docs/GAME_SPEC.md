@@ -1055,3 +1055,48 @@ A third page of the same site, at `france/`, for planning a real road trip. It s
 - **Saving and sharing.** Its own `localStorage` key, parsed as untrusted data, plus the same share-link and print behaviour as the Donostia planner.
 - **Honesty.** Distances are straight lines and say so. The page reminds travellers that the Channel Islands are outside France and the EU and that ferries and tides must be checked. No surnames or other private details from the shared list are stored.
 - **Same rules as the game.** No inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 31. Landing page: the advert film for the whole trip
+
+The site's landing page, at its root, advertises the 2027 trip's three legs: Spain (Donostia), France (Bordeaux to Mont Saint-Michel) and the Channel Islands (Jersey and Guernsey). It keeps no save data. The game itself is served at `play/`, and the film's "Play the game" link leads there.
+
+- **Content.** `src/data/tour.ts` names the three legs and points at existing content by id: sights from `src/data/locations.ts`, stops from `src/data/france.ts`, and the chapters of the shared list in `src/data/tripList.ts`. It states no facts of its own. Each leg shows the first ten of its listed places by name and links to the list page for the rest.
+- **Film.** About 31 seconds in five scenes: a 2027 title card, Donostia's bay with the listed bars on a ticker, the France route drawing itself stop by stop on the France page's sketch map, a ferry crossing to Jersey and Guernsey, and the three legs side by side with the four friends' first names (from `src/data/crew.ts`). Scenes are cut with striped wipes in each leg's colour. The look is a lit poster: gradients for sky, sea and light, scenery in layers that drift at different speeds, a vignette, and small seeded particles (stars, gulls, sparkles on the water, confetti) that are identical on every visit. Every frame is a pure function of time (`src/tour/timeline.ts`), drawn as one SVG through attributes only, so it can be paused, replayed and scrubbed with a slider. It has no sound. It starts by itself; with reduced motion it waits on its last frame as a poster until Play is pressed. A short transcript sits below it.
+- **Pick your coast.** Three large buttons, one leg on screen at a time: the plan for that leg in a line, tiles for its sights or stops with their existing notes, and links into the game, the Donostia planner or the France planner. "Share this leg" makes a `#leg=` link; the hash is read as untrusted data and anything unknown is ignored.
+- **Honesty.** Notes are the same `needsReview` text as elsewhere and the page says so. No surnames or other private details from the shared list are stored.
+- **Same rules as the game.** No network requests, no inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 32. The list (companion page)
+
+A fifth page of the same site, at `list/`: every place on the shared list the 2027 trip is built from, on one sketch map.
+
+- **Content.** `src/data/tripList.ts` holds each place once: its name as written on the list, a chapter, a type (eat, wine, town, sight, stay), the town it is near, approximate coordinates, and the list's own tip where it has one. There are five chapters in travelling order (Basque Spain, La Rioja and Cantabria, French Basque Country, Bordeaux to Brittany, Channel Islands); each belongs to one leg of the advert page. A place whose location the list does not make clear has no coordinates and says so.
+- **Tips are opinions, not facts.** A tip is a friend's note, tidied for spelling and language, and labelled "Tip from the list". It carries no `source` because it is not a checked claim, and the page says tips, opening times and pins are unverified. Claims that would need checking (awards, for example) are left out. No names of the people who wrote the tips are stored.
+- **Map.** The France page's sketch carried on south to La Rioja (`src/list/coast.ts`), as SVG, with a pin per place in its chapter's colour. No map tiles and no network requests. Choosing a chapter or a place zooms the map; pins and names keep their size on screen. Pins can be chosen with the keyboard.
+- **Finding places.** A search box (name, town or tip; case, accents and punctuation ignored), chapter buttons, a type filter and a "my shortlist" toggle work together, and "Reset filters" clears them all. On a phone the filters come before the map. Choosing a pin opens its chapter and scrolls to its card; "Show on map" on a card does the reverse.
+- **Cards stay quiet.** One heart and one "Show on map" link per card, a dot in the chapter's colour, and no coloured side stripes. Every control is at least 44 px, has hover, pressed and focus states, and a skip link jumps to the places.
+- **Colour.** Each chapter has one colour, used the same way everywhere: its tile fills with it when chosen, its cards' tags wear it and warm to it under the pointer, its pins and the beat around the chosen pin use it, and the spotlight's frame and progress bar take the colour of the place on show. The header is a slow sunset gradient in the five chapter colours. Text on a chapter colour keeps readable contrast.
+- **Map and cards talk to each other.** Pointing at or focusing a pin lights its card and shows its name; pointing at a card lights its pin. Nothing is filtered or scrolled by hovering. Pins land south to north when the page opens, and one ring beats around the chosen pin.
+- **Small helpers.** "Surprise me" opens one of the places now showing at random (not seeded: it changes nothing that is saved). The "/" key moves to the search box. Cards step in as they scroll into view, once per set of places; a heart bursts once when given.
+- **Shortlist.** Hearts add places to a shortlist kept in `localStorage` under its own key and parsed as untrusted data. "Copy share link" encodes it in the URL hash (nothing is uploaded); a shortlist opened from a link is validated the same way, wins over the saved one, and is not saved until the viewer changes it. Clearing asks first. `#chapter=` links open on a chapter.
+- **Same rules as the game.** No inline styles or HTML insertion, keyboard access to every control, and the same Pages base-path handling.
+
+---
+
+## 33. Highlights and photographs
+
+The best places on the list are picked out as highlights, each with one real photograph. They appear on the list page and the advert page.
+
+- **Content.** `src/data/highlights.ts` names each highlight by its place id, with one line for the spotlight and one photograph. Every chapter has at least one highlight, and a highlight must have a pin on the map.
+- **Photographs are real, licensed and bundled.** This is the one exception to "assets are procedural or original": photographs come from Wikimedia Commons under CC0, public domain, CC BY or CC BY-SA, as section 25 allows for appropriately licensed assets. Each is resized, cropped, stripped of metadata and stored under `src/assets/highlights/` (a spotlight copy at most 960 px wide and a 360 px copy for cards). Nothing is fetched from Commons, or anywhere else, at runtime.
+- **A photograph must match its place.** Before a photograph is added it is looked at, and checked against its Commons title and description, to confirm it shows the named place and not a namesake. `shows` records what is in the picture and is its text alternative. Pictures centred on an identifiable private person, especially a child, are not used. A place with no confirmed photograph is not a highlight.
+- **Credit.** Author and licence sit on every photograph, linking to its Commons page; a "Photo credits" list in the list page's footer names them all with licence links and says the pictures were resized and cropped. These links are plain links the visitor may follow; the page itself requests nothing from them.
+- **Spotlight (list page).** A slideshow above the map: the photograph with a slow camera move, the place's name, chapter and line, and "Find it on the map", which opens the place's chapter, card and pin. Each new photograph wipes in over the last one (four wipes taken in turn) and the name rises word by word. A sideways swipe or drag turns the page. It advances every 6.5 seconds with a progress bar, and stops for a pointer over it, keyboard focus inside it, a hidden tab, or Pause. With reduced motion it does not advance or move by itself. Previous and next buttons, arrow keys and a strip of small pictures choose a highlight directly. Only the photograph on screen and the next one are loaded.
+- **On the list.** Highlight cards take a full row, with the photograph beside the words where there is room. They carry their photograph and a "Highlight" mark, pins get a gold halo, and a "Highlights" filter works with the chapter and type filters. Cards step in when the set of places changes. `#place=` links open on a place; the hash is untrusted and unknown ids are ignored.
+- **On the advert page.** Each leg shows "Best of this coast": its highlights as photographs that link to the place on the list page.
+- **Honesty.** What a photograph shows is a claim like any other: it is listed in `docs/FACT_CHECK.md` with its Commons page as source and `needsReview: true`.
+- **Weight.** Photographs load lazily and are not part of the initial download.

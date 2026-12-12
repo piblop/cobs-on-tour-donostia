@@ -25,7 +25,7 @@ async function walkUntil(page: Page, key: string, text: string, maxMs = 4000) {
 
 /** Start (or restart) a trip and get through the opening. Optionally hop to the promenade spawn. */
 async function startTrip(page: Page, toPromenade = true) {
-  await page.goto('./');
+  await page.goto('./play/');
   await expect.poll(() => state(page), { timeout: 60_000 }).toBe('title');
   const fresh = page.getByRole('button', { name: 'New trip' });
   if (await fresh.count()) {
@@ -60,7 +60,7 @@ test('boots under a repository subpath with no errors or foreign requests', asyn
     if (!local && !url.protocol.startsWith('data') && !url.protocol.startsWith('blob')) badRequests.push(`foreign ${r.url()}`);
   });
 
-  await page.goto('./');
+  await page.goto('./play/');
   await expect.poll(() => state(page), { timeout: 60_000 }).toBe('title');
   await expect(page.getByRole('heading', { name: 'Cobs on Tour' })).toBeVisible();
   await expect(page.locator('canvas#world')).toBeVisible();
@@ -75,7 +75,7 @@ test('boots under a repository subpath with no errors or foreign requests', asyn
 });
 
 test('the opening: a train ticket, then a gentle first goal', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./play/');
   await expect.poll(() => state(page), { timeout: 60_000 }).toBe('title');
   await page.getByRole('button', { name: 'Start Trip' }).click();
   await expect(page.getByRole('dialog', { name: 'Donostia' })).toBeVisible();
@@ -203,7 +203,7 @@ test.describe('on a phone', () => {
     const cdp = await page.context().newCDPSession(page);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
-    await page.goto('./');
+    await page.goto('./play/');
     await expect.poll(() => state(page), { timeout: 60_000 }).toBe('title');
     await page.getByRole('button', { name: 'Start Trip' }).tap();
     await page.getByRole('button', { name: 'Step outside' }).tap();

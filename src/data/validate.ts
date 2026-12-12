@@ -10,6 +10,9 @@ import { wishes } from './wishes.ts';
 import { banter } from './banter.ts';
 import { placeKinds, plannerPlaces } from './planner.ts';
 import { franceStops, franceSuggestedDays, FRANCE_MAX_DAYS } from './france.ts';
+import { tourLegs } from './tour.ts';
+import { chapters, tripList } from './tripList.ts';
+import { highlights } from './highlights.ts';
 import type { FactCheck } from './types.ts';
 
 export interface ContentIssue {
@@ -174,6 +177,50 @@ export function validateContent(): ContentIssue[] {
   if (new Set(suggested).size !== suggested.length) issues.push({ table: 'france', id: 'suggested', message: 'a point of interest is planned twice' });
   for (const id of suggested) if (!francePoiIds.has(id)) issues.push({ table: 'france', id: 'suggested', message: `unknown point of interest "${id}"` });
 
+  // Advert page: every leg points at real content, and every France stop belongs to exactly one leg.
+  checkUnique('tour', tourLegs.map((l) => l.id), issues);
+  for (const l of tourLegs) {
+    if (!l.name.trim() || !l.where.trim() || !l.pitch.trim()) issues.push({ table: 'tour', id: l.id, message: 'a text field is empty' });
+    if (l.links.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nowhere to go next' });
+    if (l.sights.length + l.stops.length === 0) issues.push({ table: 'tour', id: l.id, message: 'has nothing to show' });
+    for (const id of l.sights) if (!locations.some((x) => x.id === id)) issues.push({ table: 'tour', id: l.id, message: `unknown location "${id}"` });
+    for (const id of l.stops) if (!franceStops.some((x) => x.id === id)) issues.push({ table: 'tour', id: l.id, message: `unknown stop "${id}"` });
+  }
+  const tourStops = tourLegs.flatMap((l) => l.stops);
+  for (const st of franceStops) {
+    if (tourStops.filter((id) => id === st.id).length !== 1) issues.push({ table: 'tour', id: st.id, message: 'each France stop should be in exactly one leg' });
+  }
+
+  // The shared list: every place sits in a chapter, every chapter in exactly one leg, and pins stay on the atlas.
+  checkUnique('tripList', tripList.map((p) => p.id), issues);
+  checkUnique('tripList', chapters.map((c) => c.id), issues);
+  for (const c of chapters) {
+    if (tourLegs.filter((l) => l.chapters.includes(c.id)).length !== 1) issues.push({ table: 'tripList', id: c.id, message: 'each chapter should be in exactly one leg' });
+    if (!tripList.some((p) => p.chapter === c.id)) issues.push({ table: 'tripList', id: c.id, message: 'chapter has no places' });
+  }
+  for (const p of tripList) {
+    if (!/^[a-z0-9-]+$/.test(p.id)) issues.push({ table: 'tripList', id: p.id, message: 'ids are lower-case letters, digits and hyphens (they travel in share links)' });
+    if (!p.name.trim() || !p.near.trim()) issues.push({ table: 'tripList', id: p.id, message: 'name or near is empty' });
+    if (!chapters.some((c) => c.id === p.chapter)) issues.push({ table: 'tripList', id: p.id, message: `unknown chapter "${p.chapter}"` });
+    if ((p.lat === undefined) !== (p.lon === undefined)) issues.push({ table: 'tripList', id: p.id, message: 'give both lat and lon, or neither' });
+    if (p.lat !== undefined && p.lon !== undefined && !(p.lat > 42.1 && p.lat < 50 && p.lon > -5.3 && p.lon < 0.4)) issues.push({ table: 'tripList', id: p.id, message: 'coordinates are off the atlas' });
+  }
+
+  // Highlights: a real place on the map, and a photograph whose origin and licence are on record.
+  checkUnique('highlights', highlights.map((x) => x.place), issues);
+  if (new Set(highlights.map((x) => x.photo.file)).size !== highlights.length) issues.push({ table: 'highlights', id: 'photo', message: 'two highlights share a photo file' });
+  for (const x of highlights) {
+    const place = tripList.find((p) => p.id === x.place);
+    if (!place) issues.push({ table: 'highlights', id: x.place, message: 'not a place on the list' });
+    else if (place.lat === undefined) issues.push({ table: 'highlights', id: x.place, message: 'a highlight needs a pin on the map' });
+    if (!x.line.trim() || !x.photo.shows.trim() || !x.photo.author.trim()) issues.push({ table: 'highlights', id: x.place, message: 'line, shows or author is empty' });
+    if (!/^[a-z0-9-]+\.jpg$/.test(x.photo.file) || x.photo.file.endsWith('-s.jpg')) issues.push({ table: 'highlights', id: x.place, message: 'photo file should be a plain name.jpg' });
+    if (!x.photo.source.startsWith('https://commons.wikimedia.org/wiki/File:')) issues.push({ table: 'highlights', id: x.place, message: 'photo source should be its Wikimedia Commons page' });
+    if (!/^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)$/.test(x.photo.licence)) issues.push({ table: 'highlights', id: x.place, message: `licence "${x.photo.licence}" is not one this site can reuse` });
+    if (x.photo.licence.startsWith('CC BY') && !x.photo.licenceUrl.startsWith('https://creativecommons.org/licenses/')) issues.push({ table: 'highlights', id: x.place, message: 'a Creative Commons photo needs its licence link' });
+    checkFact('highlights', x.place, { text: x.photo.shows, source: x.photo.source, needsReview: x.needsReview }, issues);
+  }
+
   return issues;
 }
 
@@ -190,5 +237,6 @@ export function collectFacts(): Array<{ table: string; id: string; name: string;
       { table: 'france', id: st.id, name: st.name, fact: st.fact },
       ...st.pois.map((p) => ({ table: 'france', id: p.id, name: p.name, fact: p.fact })),
     ]),
+    ...highlights.map((x) => ({ table: 'highlights', id: x.place, name: tripList.find((p) => p.id === x.place)?.name ?? x.place, fact: { text: `Photograph: ${x.photo.shows}.`, source: x.photo.source, needsReview: x.needsReview } })),
   ];
 }

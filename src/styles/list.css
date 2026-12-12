@@ -1,0 +1,1387 @@
+/* The list: every place on the trip, on a sketch map. Same paper-and-ink look as the planners. */
+:root {
+  --sand: #e8d9b8;
+  --sea: #b9d9d6;
+  --ink: #1e2a28;
+  --ink-soft: rgba(30, 42, 40, 0.7);
+  --paper: #f7f1e3;
+  --card: #fffaf0;
+  --accent: #b4532a;
+  --gold: #ffd27a;
+  --c-basque-spain: #c4513f;
+  --c-rioja: #7d2f4a;
+  --c-basque-france: #4a7a4f;
+  --c-atlantic: #2f7f86;
+  --c-islands: #e9a23b;
+  --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --hard: 4px 4px 0 rgba(30, 42, 40, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--body);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ls-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ls-fatal {
+  max-width: 34rem;
+  margin: 15vh auto;
+  padding: 1.5rem;
+}
+
+/* --- Header ---------------------------------------------------------------- */
+.ls-hero {
+  background: var(--sand);
+  border-bottom: 2px solid var(--ink);
+}
+
+.ls-stripe {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--c-basque-spain) 0 28px, var(--c-rioja) 28px 56px, var(--c-basque-france) 56px 84px, var(--c-atlantic) 84px 112px, var(--c-islands) 112px 140px);
+}
+
+.ls-hero-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.7rem 1rem 0.8rem;
+}
+
+.ls-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ls-hero h1 {
+  margin: 0.1rem 0 0;
+  font: 800 clamp(2rem, 6vw, 3.2rem) / 0.95 var(--display);
+  text-transform: uppercase;
+}
+
+.ls-sub {
+  margin: 0.25rem 0 0;
+  font: italic 400 1.05rem/1.3 var(--serif);
+  color: var(--ink-soft);
+}
+
+.ls-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.ls-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ls-nav a:hover {
+  background: var(--gold);
+}
+
+/* --- Layout ---------------------------------------------------------------- */
+.ls-main {
+  display: grid;
+  grid-template-columns: minmax(300px, 440px) minmax(0, 1fr);
+  grid-template-areas:
+    'map filters'
+    'map results';
+  grid-template-rows: auto 1fr;
+  gap: 0.4rem 1.2rem;
+  align-items: start;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.ls-filters {
+  grid-area: filters;
+}
+
+.ls-results {
+  grid-area: results;
+  outline: none;
+}
+
+.ls-mapwrap {
+  grid-area: map;
+  position: sticky;
+  top: 0.8rem;
+}
+
+.ls-map {
+  display: block;
+  width: 100%;
+  height: min(78vh, 880px);
+  border: 2px solid var(--ink);
+  background: var(--sea);
+  box-shadow: var(--hard);
+}
+
+.ls-map-caption {
+  margin: 0.5rem 0 0;
+  font: italic 400 0.95rem/1.3 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* --- Map artwork ----------------------------------------------------------- */
+.ls-land {
+  fill: var(--sand);
+}
+
+.ls-coast {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ls-land.ls-coast {
+  fill: var(--sand);
+}
+
+.ls-river {
+  fill: none;
+  stroke: #8fb8b2;
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.ls-border {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.2px;
+  stroke-dasharray: 5 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ls-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11px;
+  fill: rgba(30, 42, 40, 0.5);
+}
+
+.ls-label-land {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  fill: rgba(30, 42, 40, 0.3);
+}
+
+.ls-map.is-zoomed .ls-label {
+  display: none;
+}
+
+.ls-city-name {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--ink-soft);
+  stroke: var(--paper);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ls-mark {
+  cursor: pointer;
+  outline: none;
+}
+
+.ls-dot {
+  stroke: var(--paper);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.ls-dot.is-basque-spain {
+  fill: var(--c-basque-spain);
+}
+
+.ls-dot.is-rioja {
+  fill: var(--c-rioja);
+}
+
+.ls-dot.is-basque-france {
+  fill: var(--c-basque-france);
+}
+
+.ls-dot.is-atlantic {
+  fill: var(--c-atlantic);
+}
+
+.ls-dot.is-islands {
+  fill: var(--c-islands);
+}
+
+.ls-ring {
+  fill: none;
+  stroke: none;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.ls-mark.is-picked .ls-ring {
+  stroke: var(--gold);
+  fill: rgba(255, 210, 122, 0.35);
+}
+
+.ls-mark.is-selected .ls-ring,
+.ls-mark:focus-visible .ls-ring {
+  stroke: var(--ink);
+  fill: rgba(255, 255, 255, 0.5);
+}
+
+.ls-mark.is-dim {
+  opacity: 0.22;
+}
+
+.ls-pin-name {
+  font-family: var(--display);
+  font-weight: 800;
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* --- Filters --------------------------------------------------------------- */
+.ls-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.ls-chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 60px;
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-top-width: 8px;
+  background: var(--card);
+  text-align: left;
+  font-weight: 600;
+}
+
+.ls-chapter.is-all {
+  border-top-color: var(--ink);
+  font: 800 1.2rem/1 var(--display);
+  text-transform: uppercase;
+}
+
+.ls-chapter.is-basque-spain {
+  border-top-color: var(--c-basque-spain);
+}
+
+.ls-chapter.is-rioja {
+  border-top-color: var(--c-rioja);
+}
+
+.ls-chapter.is-basque-france {
+  border-top-color: var(--c-basque-france);
+}
+
+.ls-chapter.is-atlantic {
+  border-top-color: var(--c-atlantic);
+}
+
+.ls-chapter.is-islands {
+  border-top-color: var(--c-islands);
+}
+
+.ls-chapter[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ls-chapter-num {
+  font: 700 0.85rem/1 var(--display);
+  letter-spacing: 0.1em;
+  opacity: 0.75;
+}
+
+.ls-chapter-name {
+  font: 800 1.15rem/1 var(--display);
+  text-transform: uppercase;
+}
+
+.ls-kinds,
+.ls-short {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.ls-kind,
+.ls-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.ls-kind[aria-pressed='true'],
+.ls-btn.is-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ls-btn.is-heart[aria-pressed='true'] {
+  background: var(--gold);
+}
+
+.ls-shared {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 2px dashed var(--ink);
+  background: var(--gold);
+}
+
+.ls-link {
+  flex: 1 1 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+
+.ls-count {
+  margin: 0.9rem 0 0.5rem;
+  font: italic 400 1rem/1.3 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* --- Cards ----------------------------------------------------------------- */
+.ls-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.7rem;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0.8rem 0.8rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  scroll-margin: 5rem 1rem 1rem;
+  transition:
+    box-shadow 0.18s ease-out,
+    transform 0.18s ease-out;
+}
+
+.ls-card.is-selected {
+  box-shadow: var(--hard);
+  background: #fffdf7;
+  transform: translate(-2px, -2px);
+}
+
+.ls-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ls-tag {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.ls-near {
+  color: var(--accent);
+}
+
+.ls-card h3 {
+  margin: 0.3rem 0 0;
+  font: 800 1.35rem/1.05 var(--display);
+  text-transform: uppercase;
+}
+
+.ls-tip {
+  margin: 0.4rem 0 0;
+  font: italic 400 1rem/1.35 var(--serif);
+}
+
+.ls-tip-label {
+  font: 600 0.72rem/1 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ls-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.7rem;
+}
+
+.ls-nomap {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.ls-foot {
+  max-width: 1240px;
+  margin: 1rem auto 2rem;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .ls-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'filters'
+      'map'
+      'results';
+    grid-template-rows: auto;
+    gap: 0.8rem;
+  }
+
+  .ls-mapwrap {
+    position: static;
+  }
+
+  .ls-map {
+    width: 100%;
+    height: 46vh;
+    min-height: 260px;
+  }
+
+  .ls-chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .ls-mapwrap,
+  .ls-kinds,
+  .ls-short,
+  .ls-card-actions,
+  .ls-nav {
+    display: none;
+  }
+}
+
+/* --- Highlights ------------------------------------------------------------ */
+.ls-kind.is-star[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.ls-halo {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  animation: ls-halo 2.8s ease-in-out infinite;
+}
+
+.ls-mark.is-dim .ls-halo {
+  animation: none;
+}
+
+@keyframes ls-halo {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.ls-card.is-star {
+  padding-top: 0;
+}
+
+.ls-photo {
+  position: relative;
+  margin: 0 -0.8rem 0.6rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+  background: var(--ink);
+}
+
+.ls-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.ls-card.is-star:hover .ls-photo img,
+.ls-card.is-star.is-selected .ls-photo img {
+  transform: scale(1.07);
+}
+
+.ls-photo figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  background: rgba(18, 26, 25, 0.62);
+  color: #fffaf0;
+  font-size: 0.66rem;
+}
+
+.ls-star {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ls-credits {
+  margin-top: 0.8rem;
+}
+
+.ls-credits summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ls-credits ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.ls-credits a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-halo {
+    animation: none;
+  }
+
+  .ls-photo img {
+    transition: none;
+  }
+}
+
+/* --- Finding and feedback -------------------------------------------------- */
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+button,
+.ls-nav a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ls-skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.ls-skip:focus {
+  transform: none;
+}
+
+.ls-search {
+  margin-bottom: 0.7rem;
+}
+
+.ls-search label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ls-search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--card);
+  font-size: 1rem;
+  appearance: none;
+}
+
+.ls-search-input::placeholder {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.ls-search-input:focus-visible {
+  outline-offset: 0;
+  box-shadow: var(--hard);
+}
+
+.ls-chapter,
+.ls-kind,
+.ls-btn,
+.ls-nav a {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.ls-chapter:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 rgba(30, 42, 40, 0.25);
+}
+
+.ls-kind:not([aria-pressed='true']):hover,
+.ls-btn:not(.is-ink):not([aria-pressed='true']):hover {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.ls-chapter:active,
+.ls-kind:active,
+.ls-btn:active,
+.ls-heart:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.ls-chapter-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-countbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin: 0.6rem 0 0.5rem;
+}
+
+.ls-countbar .ls-count {
+  margin: 0;
+}
+
+.ls-reset {
+  min-height: 44px;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ls-reset:hover {
+  color: var(--ink);
+}
+
+/* --- Calmer cards ---------------------------------------------------------- */
+.ls-card:hover {
+  box-shadow: 3px 3px 0 rgba(30, 42, 40, 0.18);
+}
+
+.ls-card-top {
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.ls-near {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-heart {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0 -0.45rem 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.45rem;
+  line-height: 1;
+  transition:
+    background-color 0.15s ease-out,
+    transform 0.15s ease-out;
+}
+
+.ls-heart:hover {
+  background: rgba(255, 210, 122, 0.55);
+}
+
+.ls-heart.is-on {
+  color: var(--c-basque-spain);
+  animation: ls-heart-pop 0.3s ease-out;
+}
+
+@keyframes ls-heart-pop {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+.ls-card h3 {
+  margin-top: 0;
+  text-wrap: balance;
+}
+
+.ls-tip {
+  text-wrap: pretty;
+}
+
+.ls-maplink {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0.2rem 0 -0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(30, 42, 40, 0.35);
+  text-underline-offset: 0.22em;
+}
+
+.ls-maplink::after {
+  content: ' →';
+}
+
+.ls-maplink:hover,
+.ls-maplink[aria-pressed='true'] {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.ls-card .ls-nomap {
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-chapter,
+  .ls-kind,
+  .ls-btn,
+  .ls-nav a,
+  .ls-card,
+  .ls-heart {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .ls-search,
+  .ls-skip,
+  .ls-reset,
+  .ls-heart,
+  .ls-maplink,
+  .sp {
+    display: none;
+  }
+}
+
+/* --- Colour: every chapter carries its own ---------------------------------- */
+.is-basque-spain,
+[data-chapter='basque-spain'] {
+  --c: var(--c-basque-spain);
+  --on-c: #fffaf0;
+}
+
+.is-rioja,
+[data-chapter='rioja'] {
+  --c: var(--c-rioja);
+  --on-c: #fffaf0;
+}
+
+.is-basque-france,
+[data-chapter='basque-france'] {
+  --c: var(--c-basque-france);
+  --on-c: #fffaf0;
+}
+
+.is-atlantic,
+[data-chapter='atlantic'] {
+  --c: var(--c-atlantic);
+  --on-c: #fffaf0;
+}
+
+.is-islands,
+[data-chapter='islands'] {
+  --c: var(--c-islands);
+  --on-c: var(--ink);
+}
+
+body {
+  background: linear-gradient(#fbe9d2, var(--paper) 520px) no-repeat var(--paper);
+}
+
+/* The header: sunset over the bay, drifting slowly. */
+.ls-hero {
+  position: relative;
+  overflow: hidden;
+  /* The dark veil on the left keeps the words readable wherever the colours have drifted to. */
+  background:
+    linear-gradient(90deg, rgba(40, 18, 32, 0.62) 0%, rgba(40, 18, 32, 0.42) 38%, rgba(40, 18, 32, 0) 72%),
+    radial-gradient(circle at 82% 118%, #ffd27a 0 9rem, rgba(255, 210, 122, 0.45) 9.1rem 13rem, rgba(255, 210, 122, 0) 20rem),
+    linear-gradient(115deg, #7d2f4a 0%, #c4513f 30%, #e9a23b 58%, #2f7f86 82%, #1d4f5a 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    220% 100%;
+  color: #fffaf0;
+  animation: ls-sky 26s ease-in-out infinite alternate;
+}
+
+@keyframes ls-sky {
+  from {
+    background-position:
+      0 0,
+      0 0,
+      0% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      0 0,
+      100% 0;
+  }
+}
+
+.ls-stripe {
+  height: 10px;
+  animation: ls-march 9s linear infinite;
+}
+
+@keyframes ls-march {
+  to {
+    background-position: 140px 0;
+  }
+}
+
+.ls-hero-in {
+  position: relative;
+  padding-top: 1.1rem;
+  padding-bottom: 1.2rem;
+}
+
+.ls-eyebrow {
+  color: #ffe6b0;
+}
+
+.ls-hero h1 {
+  font-size: clamp(2.8rem, 9vw, 5.2rem);
+  text-shadow: 0 3px 0 rgba(30, 42, 40, 0.35);
+}
+
+.ls-letter {
+  display: inline-block;
+  animation: ls-letter 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+.ls-letter.is-n1 {
+  animation-delay: 0.05s;
+}
+
+.ls-letter.is-n2 {
+  animation-delay: 0.1s;
+}
+
+.ls-letter.is-n3 {
+  animation-delay: 0.15s;
+}
+
+.ls-letter.is-n4 {
+  animation-delay: 0.2s;
+}
+
+.ls-letter.is-n5 {
+  animation-delay: 0.25s;
+}
+
+.ls-letter.is-n6 {
+  animation-delay: 0.3s;
+}
+
+.ls-letter.is-n7 {
+  animation-delay: 0.35s;
+}
+
+@keyframes ls-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ls-sub {
+  color: rgba(255, 250, 240, 0.92);
+}
+
+.ls-nav a {
+  border-color: #fffaf0;
+  background: rgba(255, 250, 240, 0.14);
+  color: #fffaf0;
+}
+
+.ls-nav a:hover {
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+/* Chapter tiles fill with their colour. */
+.ls-chapter:not(.is-all)[aria-pressed='true'] {
+  background: var(--c);
+  color: var(--on-c);
+}
+
+.ls-chapter:not(.is-all):not([aria-pressed='true']):hover {
+  background: color-mix(in srgb, var(--c) 14%, var(--card));
+}
+
+.ls-chapter:hover {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--c, var(--ink)) 60%, transparent);
+}
+
+.ls-search-input:focus-visible {
+  border-color: var(--c-atlantic);
+  box-shadow: 4px 4px 0 rgba(47, 127, 134, 0.35);
+}
+
+/* Cards: the tag wears the chapter's colour, and the card warms to it. */
+.ls-results {
+  container-type: inline-size;
+}
+
+.ls-cards {
+  align-items: stretch;
+  grid-auto-flow: dense;
+}
+
+.ls-card .ls-maplink,
+.ls-card .ls-nomap {
+  margin-top: auto;
+}
+
+/* A highlight takes the full row: photograph on one side, words on the other. */
+.ls-card.is-star {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 560px) {
+  .ls-card.is-star {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 1rem;
+    padding: 0 0.9rem 0 0;
+  }
+
+  .ls-card.is-star .ls-photo {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    margin: 0;
+    border-bottom: 0;
+    border-right: 2px solid var(--ink);
+  }
+
+  .ls-card.is-star .ls-photo img {
+    height: 100%;
+    min-height: 210px;
+    aspect-ratio: auto;
+  }
+
+  .ls-card.is-star > :not(.ls-photo) {
+    grid-column: 2;
+  }
+
+  .ls-card.is-star .ls-card-top {
+    margin-top: 0.6rem;
+  }
+
+  .ls-card.is-star h3 {
+    font-size: 1.9rem;
+  }
+
+  .ls-card.is-star .ls-maplink {
+    margin-bottom: 0.4rem;
+    align-self: end;
+    justify-self: start;
+  }
+}
+
+.ls-card {
+  transition:
+    box-shadow 0.18s ease-out,
+    transform 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+
+.ls-card .ls-tag {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--on-c);
+}
+
+.ls-card .ls-near {
+  color: color-mix(in srgb, var(--c) 72%, var(--ink));
+  font-weight: 600;
+}
+
+.ls-card:hover,
+.ls-card.is-hot {
+  background: color-mix(in srgb, var(--c) 9%, var(--card));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--c) 65%, transparent);
+  transform: translate(-2px, -2px);
+}
+
+.ls-card.is-selected {
+  background: color-mix(in srgb, var(--c) 13%, #fffdf7);
+  box-shadow: 5px 5px 0 var(--c);
+}
+
+.ls-card.is-wait {
+  opacity: 0;
+  transform: translateY(22px) scale(0.98);
+}
+
+.ls-card.is-wait.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+
+.ls-card.is-in.is-s1 {
+  transition-delay: 0.05s;
+}
+
+.ls-card.is-in.is-s2 {
+  transition-delay: 0.1s;
+}
+
+.ls-card.is-in.is-s3 {
+  transition-delay: 0.15s;
+}
+
+.ls-card.is-in:hover,
+.ls-card.is-in.is-hot {
+  transition-delay: 0s;
+  transform: translate(-2px, -2px);
+}
+
+.ls-maplink:hover,
+.ls-maplink[aria-pressed='true'] {
+  color: color-mix(in srgb, var(--c) 80%, var(--ink));
+}
+
+.ls-maplink::after {
+  display: inline-block;
+  transition: transform 0.18s ease-out;
+}
+
+.ls-maplink:hover::after {
+  transform: translateX(4px);
+}
+
+/* A heart bursts once, when it is given. */
+.ls-heart {
+  position: relative;
+}
+
+.ls-heart.is-on {
+  animation: none;
+}
+
+.ls-heart.is-pop {
+  animation: ls-heart-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.ls-heart.is-pop::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 3px solid var(--c-basque-spain);
+  border-radius: 50%;
+  animation: ls-burst 0.6s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes ls-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.ls-countbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+}
+
+.ls-lucky {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--c-islands), var(--gold));
+  font-weight: 600;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.ls-lucky::before {
+  content: '✦ ';
+}
+
+.ls-lucky:hover {
+  transform: translate(-1px, -1px) rotate(-1.5deg);
+  box-shadow: 3px 3px 0 rgba(30, 42, 40, 0.3);
+}
+
+.ls-lucky:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+/* Map: pins land south to north, glow under the pointer, and the chosen one beats. */
+.ls-map {
+  background: #9fd0cf;
+}
+
+.ls-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ls-pin-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+  transition: r 0.15s ease-out;
+}
+
+.ls-dot.is-w1 {
+  animation-delay: 0.08s;
+}
+
+.ls-dot.is-w2 {
+  animation-delay: 0.16s;
+}
+
+.ls-dot.is-w3 {
+  animation-delay: 0.24s;
+}
+
+.ls-dot.is-w4 {
+  animation-delay: 0.32s;
+}
+
+.ls-dot.is-w5 {
+  animation-delay: 0.4s;
+}
+
+.ls-dot.is-w6 {
+  animation-delay: 0.48s;
+}
+
+.ls-dot.is-w7 {
+  animation-delay: 0.56s;
+}
+
+.ls-dot.is-w8 {
+  animation-delay: 0.64s;
+}
+
+.ls-dot.is-w9 {
+  animation-delay: 0.72s;
+}
+
+@keyframes ls-pin-in {
+  from {
+    opacity: 0;
+    transform: scale(0) translateY(-300%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ls-mark.is-hot .ls-ring {
+  stroke: var(--ink);
+  fill: rgba(255, 250, 240, 0.7);
+}
+
+.ls-mark.is-hot .ls-dot {
+  stroke: var(--ink);
+}
+
+.ls-pulse {
+  fill: none;
+  stroke: var(--c, var(--ink));
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: ls-pulse 1.6s ease-out infinite;
+}
+
+@keyframes ls-pulse {
+  from {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-hero,
+  .ls-stripe,
+  .ls-letter,
+  .ls-dot,
+  .ls-heart.is-pop,
+  .ls-heart.is-pop::after {
+    animation: none;
+  }
+
+  .ls-pulse {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .ls-lucky,
+  .ls-maplink::after {
+    transition: none;
+  }
+}
+
+@media print {
+  .ls-card.is-wait {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ls-lucky {
+    display: none;
+  }
+}
